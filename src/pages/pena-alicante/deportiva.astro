@@ -35,8 +35,7 @@ const tabs = [
     index="ZONA 02 // BARRANCO DEL CALDERO"
     title="Peña Alicante"
     subtitle="Orientación NW con sombra de mañana. 54 vías deportivas organizadas en 2 subsectores."
-    status="restricted"
-    statusLabel="RESTRINGIDO ENE–JUN 2026"
+    regId="pena-alicante"
     image={PENA_ALICANTE_DEPORTIVA_HERO}
     modality="deportiva"
     switchTabs={{
@@ -52,11 +51,7 @@ const tabs = [
     ]}
   />
 
-  <AlertBanner
-    compact
-    customTitle="RESTRICCIÓN ENE–JUN 2026 · PEÑA ALICANTE (Barranco del Caldero)"
-    customBody="Temporalmente prohibida la escalada entre enero y junio de 2026 por nidificación del águila perdicera en el barranco del Caldero (Peña Alicante, Torre del Ojal, Cresta de las Jotas y Sherpita)."
-  />
+  <AlertBanner compact sectorId="pena-alicante" />
 
   <CragInfoBar
     groupPrefix="pa-dep"

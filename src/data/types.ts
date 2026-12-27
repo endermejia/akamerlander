@@ -1,3 +1,5 @@
+import type { SectorRegId } from './regulations';
+
 export interface ImageItem {
   id: string;
   alt: string;
@@ -55,6 +57,7 @@ export interface CragLink {
 
 export interface CragOverview {
   id: string;
+  regId: SectorRegId;
   index: string;
   name: string;
   shortName: string;
@@ -98,6 +101,7 @@ export interface GlobalRouteEntry {
   url: string;
   anchor: string;
   status2026: Status2026;
+  regId: SectorRegId;
   byAlex?: boolean;
   notes?: string;
 }

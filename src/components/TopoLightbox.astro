@@ -9,9 +9,8 @@
         <h1 id="lightbox-title" class="lb-title">Visor de croquis</h1>
       </div>
       <div class="lb-actions">
-        <button type="button" class="btn btn-sm" id="lb-zoom" aria-pressed="false">
-          ZOOM 2X
-        </button>
+        <span class="lb-hint" aria-hidden="true">Rueda / pellizco para zoom</span>
+        <span class="lb-zoom-readout" id="lb-zoom-level" aria-live="polite">100%</span>
         <button type="button" class="btn btn-sm" id="lb-prev" aria-label="Imagen anterior">
           ← ANT.
         </button>
@@ -25,7 +24,7 @@
     </header>
 
     <div class="lb-stage" id="lb-stage">
-      <img id="lb-img" src="" alt="" />
+      <img id="lb-img" src="" alt="" draggable="false" />
     </div>
   </div>
 </dialog>
@@ -80,7 +79,7 @@
     align-items: center;
     gap: 0.6rem;
     min-width: 0;
-    flex: 1 1 220px;
+    flex: 1 1 200px;
   }
 
   .lb-title {
@@ -97,47 +96,71 @@
   .lb-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: center;
+    gap: 0.4rem;
   }
 
-  #lb-zoom[aria-pressed='true'] {
-    background: var(--yellow);
-    color: var(--ink);
+  .lb-hint {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #b7b3a8;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-inline-end: 0.25rem;
+  }
+
+  .lb-zoom-readout {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--yellow);
+    border: 2px solid #3a3a3a;
+    background: #171717;
+    padding: 0.28rem 0.5rem;
+    min-width: 3.4rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .lb-stage {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
-    display: grid;
-    place-items: center;
-    padding: 0.75rem;
+    overflow: hidden;
+    position: relative;
+    padding: 0;
     background: #0b0b0b;
+    touch-action: none;
+    user-select: none;
+    cursor: zoom-in;
+  }
+
+  .lb-stage.can-pan {
+    cursor: grab;
+  }
+
+  .lb-stage.is-panning {
+    cursor: grabbing;
   }
 
   .lb-stage img {
-    max-width: 100%;
-    max-height: 100%;
+    position: absolute;
+    inset: 12px;
+    margin: auto;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
     width: auto;
     height: auto;
     object-fit: contain;
-    cursor: zoom-in;
+    transform-origin: center center;
+    will-change: transform;
+    pointer-events: none;
     border: 2px solid #2b2b2b;
   }
 
-  .lb-stage.is-zoomed {
-    display: block;
-    text-align: center;
-  }
-
-  .lb-stage.is-zoomed img {
-    max-width: none;
-    max-height: none;
-    width: 190%;
-    min-width: 1200px;
-    height: auto;
-    cursor: zoom-out;
-    margin-inline: auto;
+  @media (max-width: 720px) {
+    .lb-hint {
+      display: none;
+    }
   }
 </style>
 
@@ -146,26 +169,80 @@
   const imgEl = document.getElementById('lb-img') as HTMLImageElement | null;
   const titleEl = document.getElementById('lightbox-title');
   const counterEl = document.getElementById('lb-counter');
-  const stageEl = document.getElementById('lb-stage');
-  const zoomBtn = document.getElementById('lb-zoom') as HTMLButtonElement | null;
+  const stageEl = document.getElementById('lb-stage') as HTMLElement | null;
+  const zoomReadoutEl = document.getElementById('lb-zoom-level');
   const prevBtn = document.getElementById('lb-prev') as HTMLButtonElement | null;
   const nextBtn = document.getElementById('lb-next') as HTMLButtonElement | null;
   const closeBtn = document.getElementById('lb-close') as HTMLButtonElement | null;
 
-  if (dialog && imgEl && titleEl && counterEl && stageEl && zoomBtn && prevBtn && nextBtn && closeBtn) {
+  if (dialog && imgEl && titleEl && counterEl && stageEl && zoomReadoutEl && prevBtn && nextBtn && closeBtn) {
     interface Slide { src: string; alt: string; caption: string; }
+    interface Pt { x: number; y: number; }
+
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 6;
+
     let slides: Slide[] = [];
     let current = 0;
-    let zoomed = false;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
 
-    const setZoom = (next: boolean) => {
-      zoomed = next;
-      stageEl.classList.toggle('is-zoomed', zoomed);
-      zoomBtn.setAttribute('aria-pressed', String(zoomed));
-      zoomBtn.textContent = zoomed ? 'ZOOM 1X' : 'ZOOM 2X';
-      if (zoomed) {
-        stageEl.scrollTo({ top: 0, left: 0 });
+    const pointers = new Map<number, Pt>();
+    let lastPan: Pt | null = null;
+    let lastPinchDist = 0;
+    let lastPinchMid: Pt | null = null;
+
+    const applyTransform = () => {
+      imgEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      stageEl.classList.toggle('can-pan', scale > 1.01);
+      zoomReadoutEl.textContent = `${Math.round(scale * 100)}%`;
+    };
+
+    const clampPan = () => {
+      if (scale <= 1.01) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+        return;
       }
+      const sr = stageEl.getBoundingClientRect();
+      const sw = imgEl.offsetWidth * scale;
+      const sh = imgEl.offsetHeight * scale;
+      const maxX = Math.max(0, (sw - sr.width) / 2);
+      const maxY = Math.max(0, (sh - sr.height) / 2);
+      tx = Math.max(-maxX, Math.min(maxX, tx));
+      ty = Math.max(-maxY, Math.min(maxY, ty));
+    };
+
+    const resetZoom = () => {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      pointers.clear();
+      lastPan = null;
+      lastPinchDist = 0;
+      lastPinchMid = null;
+      stageEl.classList.remove('is-panning');
+      applyTransform();
+    };
+
+    const zoomAt = (targetScale: number, clientX: number, clientY: number) => {
+      const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale));
+      if (nextScale === scale) return;
+
+      const sr = stageEl.getBoundingClientRect();
+      const cx = sr.left + sr.width / 2;
+      const cy = sr.top + sr.height / 2;
+      const ox = clientX - cx;
+      const oy = clientY - cy;
+      const ratio = nextScale / scale;
+
+      tx = ox - (ox - tx) * ratio;
+      ty = oy - (oy - ty) * ratio;
+      scale = nextScale;
+      clampPan();
+      applyTransform();
     };
 
     const render = () => {
@@ -177,7 +254,7 @@
       counterEl.textContent = `${current + 1} / ${slides.length}`;
       prevBtn.disabled = slides.length <= 1;
       nextBtn.disabled = slides.length <= 1;
-      setZoom(false);
+      resetZoom();
     };
 
     const openGroup = (group: string, index: number) => {
@@ -211,17 +288,123 @@
       current = (current + 1) % slides.length;
       render();
     });
-    zoomBtn.addEventListener('click', () => setZoom(!zoomed));
-    imgEl.addEventListener('click', () => setZoom(!zoomed));
 
+    // Desktop mouse wheel & trackpad pinch zoom
+    stageEl.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const sens = e.ctrlKey ? 0.01 : 0.0022;
+        zoomAt(scale * Math.exp(-e.deltaY * sens), e.clientX, e.clientY);
+      },
+      { passive: false },
+    );
+
+    // Double-click / double-tap quick zoom toggle
+    stageEl.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      if (scale > 1.05) resetZoom();
+      else zoomAt(2.5, e.clientX, e.clientY);
+    });
+
+    // Unified pointer handling: 1-finger/mouse pan, 2-finger pinch zoom
+    const getPinchState = () => {
+      const pts = Array.from(pointers.values());
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy) || 1,
+        mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+      };
+    };
+
+    stageEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stageEl.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 2) {
+        const p = getPinchState();
+        lastPinchDist = p.dist;
+        lastPinchMid = p.mid;
+        lastPan = null;
+        stageEl.classList.remove('is-panning');
+      } else if (pointers.size === 1) {
+        lastPan = { x: e.clientX, y: e.clientY };
+        if (scale > 1.01) stageEl.classList.add('is-panning');
+      }
+    });
+
+    stageEl.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 2) {
+        const p = getPinchState();
+        if (lastPinchMid && lastPinchDist > 0) {
+          tx += p.mid.x - lastPinchMid.x;
+          ty += p.mid.y - lastPinchMid.y;
+          zoomAt(scale * (p.dist / lastPinchDist), p.mid.x, p.mid.y);
+        }
+        lastPinchDist = p.dist;
+        lastPinchMid = p.mid;
+      } else if (pointers.size === 1 && lastPan && scale > 1.01) {
+        tx += e.clientX - lastPan.x;
+        ty += e.clientY - lastPan.y;
+        lastPan = { x: e.clientX, y: e.clientY };
+        clampPan();
+        applyTransform();
+      }
+    });
+
+    const endPointer = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const remaining = Array.from(pointers.values())[0];
+        lastPan = { x: remaining.x, y: remaining.y };
+        lastPinchDist = 0;
+        lastPinchMid = null;
+      } else if (pointers.size === 0) {
+        lastPan = null;
+        lastPinchDist = 0;
+        lastPinchMid = null;
+        stageEl.classList.remove('is-panning');
+      }
+    };
+
+    stageEl.addEventListener('pointerup', endPointer);
+    stageEl.addEventListener('pointercancel', endPointer);
+
+    // Keyboard shortcuts
     dialog.addEventListener('keydown', (e) => {
+      const sr = stageEl.getBoundingClientRect();
+      const cx = sr.left + sr.width / 2;
+      const cy = sr.top + sr.height / 2;
       if (e.key === 'ArrowLeft') prevBtn.click();
       else if (e.key === 'ArrowRight') nextBtn.click();
-      else if (e.key.toLowerCase() === 'z') setZoom(!zoomed);
+      else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomAt(scale * 1.25, cx, cy);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        zoomAt(scale / 1.25, cx, cy);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetZoom();
+      }
+    });
+
+    imgEl.addEventListener('load', () => {
+      clampPan();
+      applyTransform();
+    });
+
+    window.addEventListener('resize', () => {
+      if (dialog.open) resetZoom();
     });
 
     dialog.addEventListener('close', () => {
-      setZoom(false);
+      resetZoom();
       dialog.returnValue = '';
     });
 

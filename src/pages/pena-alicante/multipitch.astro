@@ -35,8 +35,7 @@ const tabs = [
     index="ZONA 02 // BARRANCO DEL CALDERO"
     title="Peña Alicante · Multipitch"
     subtitle="10 vías y combinaciones hasta cumbre (100–160 m). Pulsa cualquier vía para desplegar sus largos y croquis."
-    status="restricted"
-    statusLabel="RESTRINGIDO ENE–JUN 2026"
+    regId="pena-alicante"
     image={PENA_ALICANTE_MULTI_HERO}
     modality="multipitch"
     switchTabs={{
@@ -52,11 +51,7 @@ const tabs = [
     ]}
   />
 
-  <AlertBanner
-    compact
-    customTitle="RESTRICCIÓN ENE–JUN 2026 · PEÑA ALICANTE (Barranco del Caldero)"
-    customBody="Temporalmente prohibida la escalada entre enero y junio de 2026 por nidificación del águila perdicera en el barranco del Caldero."
-  />
+  <AlertBanner compact sectorId="pena-alicante" />
 
   <CragInfoBar
     groupPrefix="pa-mul"

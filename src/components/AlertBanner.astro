@@ -1,34 +1,44 @@
 ---
-import { RESTRICTION_2026 } from '../data/site';
+import {
+  getGlobalBannerState,
+  getSectorBannerState,
+  type SectorRegId,
+} from '../data/regulations';
 
 interface Props {
   compact?: boolean;
+  sectorId?: SectorRegId;
   customTitle?: string;
   customBody?: string;
   variant?: 'restricted' | 'open';
 }
 
-const { compact = false, customTitle, customBody, variant = 'restricted' } = Astro.props;
-const isOpen = variant === 'open';
-const headline =
-  customTitle ??
-  (isOpen
-    ? 'Mayo 2026: Sherpa y Café Paraíso abiertos'
-    : 'Barranco del Caldero restringido Ene–Jun 2026 · Sherpa y Café Paraíso abiertos');
+const { compact = false, sectorId, customTitle, customBody, variant } = Astro.props;
+const initial = sectorId ? getSectorBannerState(sectorId) : getGlobalBannerState();
+const finalVariant = variant ?? initial.variant;
+const isOpen = finalVariant === 'open';
+const headline = customTitle ?? initial.headline;
+const body = customBody ?? initial.body;
+const currentYear = new Date().getFullYear();
 ---
 
 <aside
   class={`alert-strip-wrap ${isOpen ? 'is-open' : 'is-restricted'}`}
-  aria-label={isOpen ? 'Estado de apertura 2026' : 'Aviso de restricción por nidificación 2026'}
+  data-reg-banner
+  data-reg-banner-sector={sectorId}
+  aria-label={isOpen ? 'Estado de apertura según fecha' : 'Aviso de restricción por nidificación'}
 >
   <details class="alert-strip">
     <summary class="alert-summary">
       <div class="container alert-summary-inner">
         <div class="alert-summary-left">
-          <span class={`badge ${isOpen ? 'badge-open' : 'badge-restricted'}`}>
-            {isOpen ? '● MAYO 2026' : '▲ AVISO 2026'}
+          <span
+            class={`badge ${isOpen ? 'badge-open' : 'badge-restricted'}`}
+            data-banner-badge
+          >
+            {initial.badgeText}
           </span>
-          <span class="alert-headline">{headline}</span>
+          <span class="alert-headline" data-banner-headline>{headline}</span>
         </div>
         <span class="alert-cue">
           <span class="cue-closed">VER DETALLE ▼</span>
@@ -38,29 +48,31 @@ const headline =
     </summary>
 
     <div class="alert-detail">
-      <div class="container alert-detail-inner">
+      <div class={`container alert-detail-inner ${compact ? 'is-compact' : ''}`}>
         <div class="alert-copy">
-          <p>{customBody ?? RESTRICTION_2026.body}</p>
-          {!customBody && (
-            <p class="alert-update">
-              <strong>ACTUALIZACIÓN:</strong> {RESTRICTION_2026.update}
-            </p>
-          )}
+          <p data-banner-body>{body}</p>
+          <p class="alert-update" data-banner-update hidden={!initial.updateNote}>
+            <strong>ACTUALIZACIÓN:</strong> {initial.updateNote ?? ''}
+          </p>
         </div>
         {!compact && (
           <div class="alert-cols">
-            <div>
-              <div class="alert-col-head bad">✕ RESTRINGIDOS (ENE–JUN 2026)</div>
-              <ul class="alert-tags">
-                {RESTRICTION_2026.restrictedSectors.map((s) => (
+            <div data-banner-restricted-wrap hidden={initial.restrictedList.length === 0}>
+              <div class="alert-col-head bad" data-banner-restricted-head>
+                ✕ RESTRINGIDOS (ENE–JUN {currentYear})
+              </div>
+              <ul class="alert-tags" data-banner-restricted-list>
+                {initial.restrictedList.map((s) => (
                   <li>{s}</li>
                 ))}
               </ul>
             </div>
             <div>
-              <div class="alert-col-head good">✓ ABIERTOS (MAYO 2026)</div>
-              <ul class="alert-tags">
-                {RESTRICTION_2026.openSectors.map((s) => (
+              <div class="alert-col-head good" data-banner-open-head>
+                {isOpen ? `✓ ABIERTOS (${currentYear})` : `✓ ABIERTOS AHORA (${currentYear})`}
+              </div>
+              <ul class="alert-tags" data-banner-open-list>
+                {initial.openList.map((s) => (
                   <li>{s}</li>
                 ))}
               </ul>
@@ -147,6 +159,9 @@ const headline =
     gap: 1.25rem;
     align-items: center;
   }
+  .alert-detail-inner.is-compact {
+    grid-template-columns: 1fr;
+  }
   .alert-copy p {
     font-size: 0.9rem;
     line-height: 1.45;
@@ -161,6 +176,9 @@ const headline =
     font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 700;
+  }
+  .alert-update[hidden] {
+    display: none;
   }
   .alert-cols {
     display: grid;
@@ -199,9 +217,32 @@ const headline =
     border: 1.5px solid #f4f1ea;
   }
   @media (max-width: 780px) {
+    .alert-summary-inner {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 0.65rem;
+    }
+    .alert-summary-left {
+      display: contents;
+    }
+    .alert-summary [data-banner-badge] {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+    .alert-cue {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
     .alert-headline {
+      grid-column: 1 / -1;
+      grid-row: 2;
       white-space: normal;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
+      line-height: 1.38;
     }
     .alert-detail-inner {
       grid-template-columns: 1fr;

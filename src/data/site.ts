@@ -1,4 +1,11 @@
 import type { CragOverview, ImageItem } from './types';
+import { getSectorRegulation } from './regulations';
+
+const rHome = getSectorRegulation('pena-home');
+const rAlicante = getSectorRegulation('pena-alicante');
+const rSherpaGroup = getSectorRegulation('sherpa-group');
+const rCafe = getSectorRegulation('cafe-paraiso');
+const rEsquenall = getSectorRegulation('esquenall');
 
 export const SITE = {
   brand: "AK // CABEÇÓ D'OR",
@@ -59,14 +66,15 @@ export const GENERAL_MAPS: ImageItem[] = [
 export const CRAGS: CragOverview[] = [
   {
     id: 'pena-home',
+    regId: 'pena-home',
     index: '01',
     name: "Penya de l'Home",
     shortName: 'Peña Home',
     slug: '/pena-home/deportiva',
     modalities: 'Deportiva + Multipitch',
-    status2026: 'open',
-    statusLabel: 'ABIERTO',
-    statusNote: 'Sin restricción de nidificación en 2026.',
+    status2026: rHome.status,
+    statusLabel: rHome.label,
+    statusNote: rHome.note,
     approachTime: '1h – 1h15′',
     distance: '3 km',
     elevationGain: '450 m D+',
@@ -108,14 +116,15 @@ export const CRAGS: CragOverview[] = [
   },
   {
     id: 'pena-alicante',
+    regId: 'pena-alicante',
     index: '02',
     name: 'Peña Alicante',
     shortName: 'Peña Alicante',
     slug: '/pena-alicante/deportiva',
     modalities: 'Deportiva + Multipitch',
-    status2026: 'restricted',
-    statusLabel: 'RESTRINGIDO ENE–JUN 2026',
-    statusNote: 'Prohibida la escalada Ene–Jun 2026 por nidificación del águila perdicera (Barranco del Caldero).',
+    status2026: rAlicante.status,
+    statusLabel: rAlicante.label,
+    statusNote: rAlicante.note,
     approachTime: '20′',
     altitude: 'Barranco Caldero',
     orientation: 'NW',
@@ -145,14 +154,15 @@ export const CRAGS: CragOverview[] = [
   },
   {
     id: 'sherpa',
+    regId: 'sherpa-group',
     index: '03',
     name: 'Sherpa & Sherpita',
     shortName: 'Sherpa',
     slug: '/sherpa',
     modalities: 'Deportiva',
-    status2026: 'partial',
-    statusLabel: 'SHERPA ABIERTO MAYO 2026',
-    statusNote: 'Mayo 2026: Sherpa ABIERTO. Atención: Sherpita aparece en el aviso Ene–Jun del Barranco del Caldero.',
+    status2026: rSherpaGroup.status,
+    statusLabel: rSherpaGroup.label,
+    statusNote: rSherpaGroup.note,
     approachTime: '35′',
     distance: '1,7 km',
     elevationGain: '300 m D+',
@@ -181,14 +191,15 @@ export const CRAGS: CragOverview[] = [
   },
   {
     id: 'cafe-paraiso',
+    regId: 'cafe-paraiso',
     index: '04',
     name: 'Café Paraíso',
     shortName: 'Café Paraíso',
     slug: '/cafe-paraiso',
     modalities: 'Deportiva',
-    status2026: 'open',
-    statusLabel: 'ABIERTO MAYO 2026',
-    statusNote: 'Mayo 2026: Queda abierto el Sherpa y Café Paraíso.',
+    status2026: rCafe.status,
+    statusLabel: rCafe.label,
+    statusNote: rCafe.note,
     approachTime: '45′ (10′ sobre Sherpa)',
     altitude: '900 m',
     orientation: 'E / SE',
@@ -214,14 +225,15 @@ export const CRAGS: CragOverview[] = [
   },
   {
     id: 'esquenall',
+    regId: 'esquenall',
     index: '05',
     name: "Esquenall de l'Home",
     shortName: 'Esquenall',
     slug: '/esquenall',
     modalities: 'Deportiva',
-    status2026: 'open',
-    statusLabel: 'ABIERTO',
-    statusNote: 'Sin restricción de nidificación en 2026.',
+    status2026: rEsquenall.status,
+    statusLabel: rEsquenall.label,
+    statusNote: rEsquenall.note,
     approachTime: '45′',
     altitude: '710 m',
     orientation: 'W',

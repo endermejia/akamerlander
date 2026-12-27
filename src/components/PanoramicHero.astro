@@ -1,0 +1,632 @@
+---
+import { imageSize, imageSrc } from '../data/helpers';
+import { CRAGS, INTRO_PARAGRAPHS, SITE } from '../data/site';
+import { getSectorRegulation, type SectorRegId } from '../data/regulations';
+import { TOTAL_ROUTES_COUNT } from '../data/search-index';
+
+const panoId = 'panoramica-total2-cabecisso-d-or';
+const panoDims = imageSize(panoId);
+
+interface HotspotDef {
+  id: string;
+  regId: SectorRegId;
+  label: string;
+  href: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  time: string;
+  status: 'open' | 'partial' | 'restricted';
+  box: { left: string; top: string; width: string; height: string };
+  dot: { left: string; top: string };
+  pillAlign?: 'center' | 'left' | 'right';
+}
+
+const hotspots: HotspotDef[] = [
+  {
+    id: 'esquenall',
+    regId: 'esquenall',
+    label: 'Esquenall',
+    href: '/esquenall',
+    time: '45′',
+    status: getSectorRegulation('esquenall').status,
+    box: { left: '16.5%', top: '44%', width: '9.5%', height: '29%' },
+    dot: { left: '24.5%', top: '69%' },
+    pillAlign: 'left',
+  },
+  {
+    id: 'pena-home',
+    regId: 'pena-home',
+    label: "Penya de l'Home",
+    href: '/pena-home/deportiva',
+    secondaryHref: '/pena-home/multipitch',
+    secondaryLabel: 'Multipitch →',
+    time: '1h10′',
+    status: getSectorRegulation('pena-home').status,
+    box: { left: '23.2%', top: '36%', width: '8.5%', height: '30%' },
+    dot: { left: '26.5%', top: '53%' },
+    pillAlign: 'center',
+  },
+  {
+    id: 'cafe-paraiso',
+    regId: 'cafe-paraiso',
+    label: 'Café Paraíso',
+    href: '/cafe-paraiso',
+    time: '45′',
+    status: getSectorRegulation('cafe-paraiso').status,
+    box: { left: '53.5%', top: '28%', width: '6.2%', height: '26%' },
+    dot: { left: '55.6%', top: '51%' },
+    pillAlign: 'center',
+  },
+  {
+    id: 'sherpa',
+    regId: 'sherpa-group',
+    label: 'Sherpa',
+    href: '/sherpa',
+    time: '35′',
+    status: getSectorRegulation('sherpa-group').status,
+    box: { left: '57.0%', top: '38%', width: '6.0%', height: '21%' },
+    dot: { left: '57.4%', top: '53%' },
+    pillAlign: 'center',
+  },
+  {
+    id: 'pena-alicante',
+    regId: 'pena-alicante',
+    label: 'Peña Alicante',
+    href: '/pena-alicante/deportiva',
+    secondaryHref: '/pena-alicante/multipitch',
+    secondaryLabel: 'Multipitch →',
+    time: '20′',
+    status: getSectorRegulation('pena-alicante').status,
+    box: { left: '63.0%', top: '29%', width: '6.8%', height: '39%' },
+    dot: { left: '65.5%', top: '52%' },
+    pillAlign: 'right',
+  },
+];
+
+const cragById = Object.fromEntries(CRAGS.map((c) => [c.id, c]));
+const hudPayload = hotspots.map((h) => {
+  const c = cragById[h.id];
+  return {
+    id: h.id,
+    regId: h.regId,
+    label: h.label,
+    href: h.href,
+    secondaryHref: h.secondaryHref ?? '',
+    secondaryLabel: h.secondaryLabel ?? '',
+    status: h.status,
+    statusLabel: c?.statusLabel ?? '',
+    altitude: c?.altitude ?? '',
+    orientation: c?.orientation ?? '',
+    gradeRange: c?.gradeRange ?? '',
+    approachTime: c?.approachTime ?? h.time,
+  };
+});
+---
+
+<section class="pano-hero" aria-label="Mapa panorámico interactivo del Cabeçó d'Or">
+  <div class="container pano-top-strip">
+    <div class="pano-title-group">
+      <div class="pano-badges">
+        <span class="badge badge-dark">BUSOT · ALICANTE</span>
+        <span class="badge badge-open">5 ZONAS · {TOTAL_ROUTES_COUNT} VÍAS</span>
+      </div>
+      <h1>CABEÇÓ D'OR <span class="pano-hl">ESCALADA</span></h1>
+      <p class="pano-sub">{INTRO_PARAGRAPHS[0]}</p>
+    </div>
+
+    <div class="pano-cta">
+      <a class="btn btn-green btn-sm" href="/buscador">⌕ Buscador ({TOTAL_ROUTES_COUNT})</a>
+      <a class="btn btn-dark btn-sm" href={SITE.youtube} target="_blank" rel="noopener noreferrer">
+        Videos ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="container pano-frame-wrap">
+    <div class="pano-mobile-hint" aria-hidden="true">
+      ← Desliza la panorámica o pulsa un sector abajo →
+    </div>
+
+    <div class="pano-frame">
+      <div class="pano-scroll">
+        <div class="pano-stage" style={`aspect-ratio: ${panoDims.width} / ${panoDims.height};`}>
+          <img
+            src={imageSrc(panoId)}
+            alt="Panorámica total del Cabeçó d'Or con los sectores de escalada"
+            width={panoDims.width}
+            height={panoDims.height}
+            fetchpriority="high"
+            decoding="async"
+          />
+
+          {hotspots.map((h) => (
+            <a
+              href={h.href}
+              class={`pano-hotspot status-${h.status} pill-${h.pillAlign ?? 'center'}`}
+              data-sector-id={h.id}
+              data-reg-status-class={h.regId}
+              style={`left:${h.box.left}; top:${h.box.top}; width:${h.box.width}; height:${h.box.height};`}
+              aria-label={`Ir al sector ${h.label} (${h.time})`}
+            >
+              <span class="hs-pill">
+                <span class="hs-dot-inline" aria-hidden="true"></span>
+                <span>{h.label} →</span>
+              </span>
+            </a>
+          ))}
+
+          {hotspots.map((h) => (
+            <span
+              class={`pano-beacon status-${h.status}`}
+              data-beacon-id={h.id}
+              data-reg-status-class={h.regId}
+              style={`left:${h.dot.left}; top:${h.dot.top};`}
+              aria-hidden="true"
+            ></span>
+          ))}
+        </div>
+      </div>
+
+      <!-- HUD / Rail geográfico (izq → der) -->
+      <div class="pano-hud">
+        <nav class="pano-rail" aria-label="Sectores de oeste a este">
+          {hotspots.map((h) => (
+            <a
+              href={h.href}
+              class={`rail-chip status-${h.status}`}
+              data-rail-id={h.id}
+              data-reg-status-class={h.regId}
+            >
+              <span class="rail-dot" aria-hidden="true"></span>
+              <span class="rail-name">{h.label}</span>
+              <span class="rail-time">{h.time}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div class="pano-telemetry" id="pano-telemetry" data-hud={JSON.stringify(hudPayload)}>
+          <span class="hud-default" id="hud-default">
+            Pulsa sobre cualquier sector en la panorámica para abrir sus croquis y vías.
+          </span>
+          <div class="hud-active" id="hud-active" hidden>
+            <span class="badge" id="hud-status"></span>
+            <strong id="hud-name"></strong>
+            <span class="hud-meta" id="hud-meta"></span>
+            <a class="hud-link" id="hud-secondary" href="#" hidden></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pano-hero {
+    background: var(--bg);
+    border-bottom: 3px solid var(--ink);
+    padding-block: 1rem 1.25rem;
+  }
+
+  .pano-top-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .pano-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .pano-title-group h1 {
+    font-size: clamp(1.55rem, 3.2vw, 2.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .pano-hl {
+    display: inline-block;
+    background: var(--yellow);
+    padding: 0 0.28rem;
+    border: 2.5px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .pano-sub {
+    margin-top: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    max-width: 70ch;
+    line-height: 1.4;
+  }
+
+  .pano-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pano-mobile-hint {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+  }
+
+  .pano-frame {
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    background: var(--ink);
+  }
+
+  .pano-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #061326;
+    scrollbar-width: thin;
+  }
+
+  .pano-stage {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+  }
+
+  .pano-stage img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  /* Clickable hotspot areas */
+  .pano-hotspot {
+    position: absolute;
+    z-index: 4;
+    display: block;
+    border: 2px dashed transparent;
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .pano-hotspot:hover,
+  .pano-hotspot:focus-visible,
+  .pano-hotspot.is-highlighted {
+    border: 2.5px solid var(--yellow);
+    background: rgba(255, 230, 0, 0.16);
+    outline: none;
+    z-index: 8;
+  }
+
+  .hs-pill {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.55rem;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 2px solid var(--yellow);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  .pano-hotspot.pill-left .hs-pill {
+    left: 0;
+    transform: translateX(0) translateY(4px);
+  }
+  .pano-hotspot.pill-right .hs-pill {
+    left: auto;
+    right: 0;
+    transform: translateX(0) translateY(4px);
+  }
+
+  .pano-hotspot:hover .hs-pill,
+  .pano-hotspot:focus-visible .hs-pill,
+  .pano-hotspot.is-highlighted .hs-pill {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .pano-hotspot.pill-left:hover .hs-pill,
+  .pano-hotspot.pill-left:focus-visible .hs-pill,
+  .pano-hotspot.pill-left.is-highlighted .hs-pill,
+  .pano-hotspot.pill-right:hover .hs-pill,
+  .pano-hotspot.pill-right:focus-visible .hs-pill,
+  .pano-hotspot.pill-right.is-highlighted .hs-pill {
+    transform: translateX(0) translateY(0);
+  }
+
+  .hs-dot-inline {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .status-open .hs-dot-inline { background: var(--green); }
+  .status-partial .hs-dot-inline { background: var(--yellow); }
+  .status-restricted .hs-dot-inline { background: var(--orange); }
+
+  /* Visible pulsing beacon dots positioned on each rock wall */
+  .pano-beacon {
+    position: absolute;
+    z-index: 3;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.88);
+    pointer-events: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .pano-beacon.status-open { background: var(--green); }
+  .pano-beacon.status-partial { background: var(--yellow); }
+  .pano-beacon.status-restricted { background: var(--orange); }
+
+  .pano-beacon.is-highlighted {
+    transform: translate(-50%, -50%) scale(1.4);
+    box-shadow: 0 0 0 3px var(--yellow);
+    z-index: 7;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pano-beacon::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border: 2px solid currentColor;
+      color: var(--yellow);
+      opacity: 0;
+      animation: pano-pulse 2.4s ease-out infinite;
+    }
+    .pano-beacon.status-open::after { color: var(--green); }
+    .pano-beacon.status-restricted::after { color: var(--orange); }
+  }
+
+  @keyframes pano-pulse {
+    0% { transform: scale(0.7); opacity: 0.9; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  /* Bottom HUD fused to panorama */
+  .pano-hud {
+    background: var(--ink);
+    color: var(--bg);
+    border-top: 3px solid var(--yellow);
+  }
+
+  .pano-rail {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #2b2b2b;
+  }
+
+  .rail-chip {
+    flex: 1 1 140px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.65rem;
+    text-decoration: none;
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-inline-end: 1.5px solid #2b2b2b;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .rail-chip:last-child {
+    border-inline-end: none;
+  }
+
+  .rail-chip:hover,
+  .rail-chip:focus-visible,
+  .rail-chip.is-highlighted {
+    background: var(--yellow);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .rail-dot {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--ink);
+    flex-shrink: 0;
+  }
+  .rail-chip.status-open .rail-dot { background: var(--green); }
+  .rail-chip.status-partial .rail-dot { background: var(--yellow); }
+  .rail-chip.status-restricted .rail-dot { background: var(--orange); }
+
+  .rail-time {
+    font-size: 0.68rem;
+    color: #b7b3a8;
+  }
+  .rail-chip:hover .rail-time,
+  .rail-chip:focus-visible .rail-time,
+  .rail-chip.is-highlighted .rail-time {
+    color: var(--ink);
+  }
+
+  .pano-telemetry {
+    padding: 0.48rem 0.85rem;
+    min-height: 2.3rem;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #dad6cc;
+  }
+
+  .hud-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    width: 100%;
+  }
+  .hud-active[hidden] {
+    display: none;
+  }
+  .hud-default[hidden] {
+    display: none;
+  }
+
+  .hud-active strong {
+    color: var(--yellow);
+    text-transform: uppercase;
+  }
+
+  .hud-meta {
+    color: #dad6cc;
+  }
+
+  .hud-link {
+    margin-inline-start: auto;
+    color: var(--ink);
+    background: var(--blue);
+    color: #fff;
+    text-decoration: none;
+    padding: 0.14rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border: 1.5px solid #fff;
+  }
+  .hud-link:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .hud-link[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .pano-mobile-hint {
+      display: block;
+    }
+    .pano-stage {
+      min-width: 720px;
+    }
+    .rail-chip {
+      flex: 1 1 48%;
+      justify-content: flex-start;
+      border-bottom: 1.5px solid #2b2b2b;
+    }
+    .hud-link {
+      margin-inline-start: 0;
+    }
+  }
+</style>
+
+<script>
+  import { getEffectiveDate, getSectorRegulation, type SectorRegId } from '../data/regulations';
+
+  const telemetry = document.getElementById('pano-telemetry');
+  const hudDefault = document.getElementById('hud-default');
+  const hudActive = document.getElementById('hud-active');
+  const hudStatus = document.getElementById('hud-status');
+  const hudName = document.getElementById('hud-name');
+  const hudMeta = document.getElementById('hud-meta');
+  const hudSecondary = document.getElementById('hud-secondary') as HTMLAnchorElement | null;
+
+  interface HudItem {
+    id: string;
+    regId: SectorRegId;
+    label: string;
+    href: string;
+    secondaryHref: string;
+    secondaryLabel: string;
+    status: string;
+    statusLabel: string;
+    altitude: string;
+    orientation: string;
+    gradeRange: string;
+    approachTime: string;
+  }
+
+  let items: HudItem[] = [];
+  try {
+    items = JSON.parse(telemetry?.dataset.hud ?? '[]');
+  } catch {
+    items = [];
+  }
+  const byId = new Map(items.map((x) => [x.id, x]));
+
+  const hotspots = Array.from(document.querySelectorAll('[data-sector-id]')) as HTMLElement[];
+  const beacons = Array.from(document.querySelectorAll('[data-beacon-id]')) as HTMLElement[];
+  const rails = Array.from(document.querySelectorAll('[data-rail-id]')) as HTMLElement[];
+
+  const setActive = (id: string | null) => {
+    hotspots.forEach((el) => el.classList.toggle('is-highlighted', el.dataset.sectorId === id));
+    beacons.forEach((el) => el.classList.toggle('is-highlighted', el.dataset.beaconId === id));
+    rails.forEach((el) => el.classList.toggle('is-highlighted', el.dataset.railId === id));
+
+    const data = id ? byId.get(id) : undefined;
+    if (!hudDefault || !hudActive || !hudStatus || !hudName || !hudMeta || !hudSecondary) return;
+
+    if (!data) {
+      hudDefault.hidden = false;
+      hudActive.hidden = true;
+      return;
+    }
+
+    const liveReg = getSectorRegulation(data.regId, getEffectiveDate());
+    hudDefault.hidden = true;
+    hudActive.hidden = false;
+    hudStatus.textContent = liveReg.label;
+    hudStatus.className = `badge ${
+      liveReg.status === 'open'
+        ? 'badge-open'
+        : liveReg.status === 'restricted'
+          ? 'badge-restricted'
+          : 'badge-partial'
+    }`;
+    hudName.textContent = data.label;
+    hudMeta.textContent = `Aprox. ${data.approachTime} · ${data.altitude} · ${data.orientation} · ${data.gradeRange}`;
+
+    if (data.secondaryHref && data.secondaryLabel) {
+      hudSecondary.href = data.secondaryHref;
+      hudSecondary.textContent = data.secondaryLabel;
+      hudSecondary.hidden = false;
+    } else {
+      hudSecondary.hidden = true;
+    }
+  };
+
+  hotspots.forEach((el) => {
+    const id = el.dataset.sectorId ?? '';
+    el.addEventListener('pointerenter', () => setActive(id));
+    el.addEventListener('focus', () => setActive(id));
+    el.addEventListener('pointerleave', () => setActive(null));
+    el.addEventListener('blur', () => setActive(null));
+  });
+
+  rails.forEach((el) => {
+    const id = el.dataset.railId ?? '';
+    el.addEventListener('pointerenter', () => setActive(id));
+    el.addEventListener('focus', () => setActive(id));
+    el.addEventListener('pointerleave', () => setActive(null));
+    el.addEventListener('blur', () => setActive(null));
+  });
+</script>

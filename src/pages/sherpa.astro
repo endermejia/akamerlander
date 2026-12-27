@@ -27,14 +27,13 @@ const tabs = [
 
 <Layout
   title="Sherpa & Sherpita"
-  description="Guía de escalada del sector Sherpa (37 vías, 6c–8b+, abierto en mayo 2026) y Sherpita (7 vías + variante) en el Cabeçó d'Or."
+  description="Guía de escalada del sector Sherpa (37 vías, 6c–8b+) y Sherpita (7 vías + variante) en el Cabeçó d'Or."
 >
   <CragHero
     index="ZONA 03 // CABEÇÓ D'OR"
     title="Sherpa & Sherpita"
-    subtitle="Muro semi-desplomado de continuidad a 830 m de altitud. Sherpa abierto en mayo 2026 junto con Café Paraíso."
-    status="partial"
-    statusLabel="SHERPA ABIERTO MAYO 2026"
+    subtitle="Muro semi-desplomado de continuidad a 830 m de altitud. Consulta arriba el estado actual de apertura de Sherpa y Sherpita."
+    regId="sherpa-group"
     image={SHERPA_HERO}
     modality="deportiva"
     telemetry={[
@@ -46,12 +45,7 @@ const tabs = [
     ]}
   />
 
-  <AlertBanner
-    variant="open"
-    compact
-    customTitle="MAYO 2026: SHERPA Y CAFÉ PARAÍSO ABIERTOS (Sherpita en aviso Barranco del Caldero)"
-    customBody="Mayo del 2026 se puede escalar en Sherpa y Café Paraíso. Atención: el sector Sherpita figura dentro del aviso Ene–Jun 2026 del Barranco del Caldero por nidificación del águila perdicera."
-  />
+  <AlertBanner compact sectorId="sherpa-group" />
 
   <CragInfoBar
     groupPrefix="sherpa"
@@ -88,8 +82,9 @@ const tabs = [
         <div class="box-yellow mb-3">
           <div class="prose-stack">
             {SHERPITA_INTRO.map((p) => <p>{p}</p>)}
-            <p>
-              <strong>Aviso 2026:</strong> Sherpita aparece citado en el listado de sectores del Barranco del Caldero con prohibición temporal entre enero y junio de 2026 por nidificación del águila perdicera.
+            <p class="sherpita-reg-line">
+              <span class="badge badge-open" data-reg-badge="sherpita">ABIERTO</span>
+              <span data-reg-note="sherpita">Regulación anual Ene–Jun por nidificación del águila perdicera en el Barranco del Caldero.</span>
             </p>
           </div>
         </div>

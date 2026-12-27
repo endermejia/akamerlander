@@ -1,5 +1,6 @@
 ---
 import type { ImageItem, Status2026 } from '../data/types';
+import { getSectorRegulation, type SectorRegId } from '../data/regulations';
 import { imageSize, imageSrc } from '../data/helpers';
 
 interface TelemetryItem {
@@ -11,8 +12,9 @@ interface Props {
   index: string;
   title: string;
   subtitle?: string;
-  status: Status2026;
-  statusLabel: string;
+  regId?: SectorRegId;
+  status?: Status2026;
+  statusLabel?: string;
   image: ImageItem;
   telemetry: TelemetryItem[];
   modality?: 'deportiva' | 'multipitch';
@@ -26,6 +28,7 @@ const {
   index,
   title,
   subtitle,
+  regId,
   status,
   statusLabel,
   image,
@@ -34,9 +37,13 @@ const {
   switchTabs,
 } = Astro.props;
 
+const computed = regId ? getSectorRegulation(regId) : null;
+const finalStatus = computed?.status ?? status ?? 'open';
+const finalLabel = computed?.label ?? statusLabel ?? 'ABIERTO';
+
 const dims = imageSize(image.id);
 const statusClass =
-  status === 'open' ? 'badge-open' : status === 'restricted' ? 'badge-restricted' : 'badge-partial';
+  finalStatus === 'open' ? 'badge-open' : finalStatus === 'restricted' ? 'badge-restricted' : 'badge-partial';
 ---
 
 <section class="crag-hero">
@@ -44,7 +51,11 @@ const statusClass =
     <div class="hero-copy">
       <div class="hero-tags">
         <span class="badge badge-dark">{index}</span>
-        <span class={`badge ${statusClass}`}>● {statusLabel}</span>
+        <span
+          class={`badge ${statusClass}`}
+          data-reg-badge={regId}
+          data-reg-dot={regId ? '' : undefined}
+        >● {finalLabel}</span>
         {modality && (
           <span class={`badge ${modality === 'multipitch' ? 'badge-blue' : 'badge-partial'}`}>
             {modality === 'multipitch' ? 'MULTIPITCH' : 'DEPORTIVA'}

@@ -18,7 +18,7 @@ const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
       </div>
       <h1>BUSCADOR DE VÍAS</h1>
       <p class="search-sub">
-        Filtra por sector, modalidad, rango de grado o estado de apertura 2026. Pulsa en cualquier vía para saltar directamente a su croquis y ficha.
+        Filtra por sector, modalidad, rango de grado o estado actual según la fecha de hoy. Pulsa en cualquier vía para saltar directamente a su croquis y ficha.
       </p>
     </div>
   </section>
@@ -71,7 +71,7 @@ const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
         <div class="search-row-bottom">
           <label class="check-field">
             <input type="checkbox" id="global-open-only" />
-            <span>Solo sectores abiertos en mayo 2026</span>
+            <span>Solo sectores abiertos hoy</span>
           </label>
           <div class="search-actions">
             <span class="badge badge-dark" id="global-count">{TOTAL_ROUTES_COUNT} / {TOTAL_ROUTES_COUNT}</span>
@@ -102,6 +102,7 @@ const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
               return (
                 <tr
                   data-g-row
+                  data-reg-row={r.regId}
                   data-search={hay}
                   data-crag={r.crag}
                   data-mod={r.modality}
@@ -127,7 +128,11 @@ const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
                     </span>
                   </td>
                   <td>
-                    <span class={`badge ${r.status2026 === 'open' ? 'badge-open' : 'badge-restricted'}`}>
+                    <span
+                      class={`badge ${r.status2026 === 'open' ? 'badge-open' : 'badge-restricted'}`}
+                      data-reg-badge={r.regId}
+                      data-reg-short
+                    >
                       {r.status2026 === 'open' ? 'ABIERTO' : 'RESTR.'}
                     </span>
                   </td>
@@ -368,4 +373,6 @@ const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
     if (openOnlyEl) openOnlyEl.checked = false;
     apply();
   });
+
+  window.addEventListener('regulations:updated', apply);
 </script>

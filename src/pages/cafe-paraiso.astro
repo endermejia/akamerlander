@@ -18,14 +18,13 @@ import {
 
 <Layout
   title="Café Paraíso"
-  description="Sector Café Paraíso a 900 m en el Cabeçó d'Or (Alicante): 8 vías intensas de 7a a 7c+, refugio natural del viento y abierto en mayo de 2026."
+  description="Sector Café Paraíso a 900 m en el Cabeçó d'Or (Alicante): 8 vías intensas de 7a a 7c+ y refugio natural del viento."
 >
   <CragHero
     index="ZONA 04 // CABEÇÓ D'OR"
     title="Café Paraíso"
     subtitle="A 10 minutos por encima del Sherpa, a 900 m de altitud. Vistas de la costa y refugio natural los días de viento fuerte."
-    status="open"
-    statusLabel="ABIERTO MAYO 2026"
+    regId="cafe-paraiso"
     image={CAFE_HERO}
     modality="deportiva"
     telemetry={[
@@ -37,12 +36,7 @@ import {
     ]}
   />
 
-  <AlertBanner
-    variant="open"
-    compact
-    customTitle="MAYO 2026 · CAFÉ PARAÍSO ABIERTO"
-    customBody="Mayo 2026: queda abierto el Sherpa y Café Paraíso."
-  />
+  <AlertBanner compact sectorId="cafe-paraiso" />
 
   <CragInfoBar
     groupPrefix="cafe"

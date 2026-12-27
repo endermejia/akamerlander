@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PanoramicHero from '../components/PanoramicHero.astro';
 import AlertBanner from '../components/AlertBanner.astro';
 import TopoGrid from '../components/TopoGrid.astro';
 import {
@@ -8,12 +9,13 @@ import {
   GENERAL_MAPS,
   HERO_IMAGE,
   INTRO_PARAGRAPHS,
-  SITE,
 } from '../data/site';
 import { imageSize, imageSrc } from '../data/helpers';
-import { TOTAL_ROUTES_COUNT } from '../data/search-index';
 
-const heroDims = imageSize(HERO_IMAGE.id);
+const bottomMaps = [
+  ...GENERAL_MAPS.filter((m) => m.id !== 'panoramica-total2-cabecisso-d-or'),
+  HERO_IMAGE,
+];
 
 const cragTags: Record<string, string[]> = {
   'pena-home': ['open', 'multipitch', 'sombra-manana', 'sol-tarde', 'refugio-viento'],
@@ -25,39 +27,8 @@ const cragTags: Record<string, string[]> = {
 ---
 
 <Layout>
-  <!-- HERO COMPACTO -->
-  <section class="home-hero">
-    <div class="container home-hero-grid">
-      <div class="home-hero-copy">
-        <div class="hero-badges">
-          <span class="badge badge-dark">BUSOT · ALICANTE</span>
-          <span class="badge badge-open">5 ZONAS · {TOTAL_ROUTES_COUNT} VÍAS</span>
-        </div>
-        <h1>
-          CABEÇÓ D'OR <span class="highlight">ESCALADA</span>
-        </h1>
-        <p class="hero-lead">{INTRO_PARAGRAPHS[0]}</p>
-        <div class="hero-cta mt-2">
-          <a class="btn btn-green" href="/buscador">⌕ Buscar entre {TOTAL_ROUTES_COUNT} vías</a>
-          <a class="btn btn-dark" href={SITE.youtube} target="_blank" rel="noopener noreferrer">
-            Videos YouTube ↗
-          </a>
-        </div>
-      </div>
-
-      <figure class="home-hero-media">
-        <img
-          src={imageSrc(HERO_IMAGE.id)}
-          alt={HERO_IMAGE.alt}
-          width={heroDims.width}
-          height={heroDims.height}
-          fetchpriority="high"
-          decoding="async"
-        />
-        <figcaption>{HERO_IMAGE.caption}</figcaption>
-      </figure>
-    </div>
-  </section>
+  <!-- PANORÁMICA INTERACTIVA DEL CABEÇÓ D'OR -->
+  <PanoramicHero />
 
   <!-- ALERTA 2026 EN 1 LÍNEA DESPLEGABLE -->
   <AlertBanner />
@@ -122,7 +93,12 @@ const cragTags: Record<string, string[]> = {
           const hDims = imageSize(crag.heroImage.id);
           const tags = (cragTags[crag.id] ?? []).join(' ');
           return (
-            <article class="crag-card" data-crag-item data-tags={tags}>
+            <article
+              class="crag-card"
+              data-crag-item
+              data-reg-sector={crag.regId}
+              data-tags={tags}
+            >
               <a class="card-thumb" href={crag.links[0].href} aria-label={`Abrir ${crag.name}`}>
                 <img
                   src={imageSrc(crag.heroImage.id)}
@@ -132,7 +108,7 @@ const cragTags: Record<string, string[]> = {
                   loading="lazy"
                   decoding="async"
                 />
-                <span class={`badge card-status ${sClass}`}>{crag.statusLabel}</span>
+                <span class={`badge card-status ${sClass}`} data-reg-badge={crag.regId}>{crag.statusLabel}</span>
               </a>
 
               <div class="card-body">
@@ -172,7 +148,7 @@ const cragTags: Record<string, string[]> = {
                           {crag.seasonNotes.map((n) => <li>{n}</li>)}
                         </ul>
                       )}
-                      <p class="status-note"><strong>Estado 2026:</strong> {crag.statusNote}</p>
+                      <p class="status-note" data-reg-note={crag.regId}><strong>Estado:</strong> {crag.statusNote}</p>
                     </div>
                     {crag.galleryImages.length > 0 && (
                       <div class="mt-2">
@@ -197,7 +173,7 @@ const cragTags: Record<string, string[]> = {
           <thead>
             <tr>
               <th scope="col">Sector</th>
-              <th scope="col">Estado 2026</th>
+              <th scope="col">Estado</th>
               <th scope="col">Aprox.</th>
               <th scope="col">Altitud</th>
               <th scope="col">Orient.</th>
@@ -217,12 +193,12 @@ const cragTags: Record<string, string[]> = {
                     : 'badge-partial';
               const tags = (cragTags[c.id] ?? []).join(' ');
               return (
-                <tr data-crag-item data-tags={tags}>
+                <tr data-crag-item data-reg-sector={c.regId} data-tags={tags}>
                   <td class="m-name">
                     <span class="m-idx">{c.index}</span>
                     {c.name}
                   </td>
-                  <td><span class={`badge ${sClass}`}>{c.statusLabel}</span></td>
+                  <td><span class={`badge ${sClass}`} data-reg-badge={c.regId}>{c.statusLabel}</span></td>
                   <td class="mono">{c.approachTime}</td>
                   <td class="mono">{c.altitude}</td>
                   <td class="mono"><strong>{c.orientation}</strong></td>
@@ -258,9 +234,9 @@ const cragTags: Record<string, string[]> = {
           <span class="section-kicker">ORIENTACIÓN &amp; ACCESOS</span>
           <h2 class="section-title">Mapas panorámicos generales</h2>
         </div>
-        <span class="badge badge-dark">PULSA PARA ZOOM 2X</span>
+        <span class="badge badge-dark">PULSA PARA AMPLIAR</span>
       </div>
-      <TopoGrid images={GENERAL_MAPS} group="general-maps" columns={3} />
+      <TopoGrid images={bottomMaps} group="general-maps" columns={3} />
     </div>
   </section>
 
@@ -698,7 +674,10 @@ const cragTags: Record<string, string[]> = {
     });
   });
 
+  let currentFilter = 'all';
+
   const applyFilter = (tag: string) => {
+    currentFilter = tag;
     const items = Array.from(document.querySelectorAll('#view-cards [data-crag-item]')) as HTMLElement[];
     const rows = Array.from(document.querySelectorAll('#view-table [data-crag-item]')) as HTMLElement[];
     let shown = 0;
@@ -736,4 +715,8 @@ const cragTags: Record<string, string[]> = {
   });
 
   clearBtn?.addEventListener('click', () => applyFilter('all'));
+
+  window.addEventListener('regulations:updated', () => {
+    applyFilter(currentFilter);
+  });
 </script>
