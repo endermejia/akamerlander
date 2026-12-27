@@ -1,0 +1,33 @@
+---
+import type { ImageItem } from '../data/types';
+import TopoGrid from './TopoGrid.astro';
+
+interface Props {
+  label: string;
+  images: ImageItem[];
+  group: string;
+  columns?: 2 | 3 | 4;
+  defaultOpen?: boolean;
+}
+
+const { label, images, group, columns = 4, defaultOpen = false } = Astro.props;
+---
+
+<details class="b-disclosure gallery-disclosure" open={defaultOpen || undefined}>
+  <summary>
+    <span>{label}</span>
+    <span class="badge badge-dark gd-count">{images.length}</span>
+  </summary>
+  <div class="b-disclosure-body">
+    <TopoGrid images={images} group={group} columns={columns} />
+  </div>
+</details>
+
+<style>
+  .gallery-disclosure {
+    margin-top: 1.25rem;
+  }
+  .gd-count {
+    margin-inline-start: auto;
+  }
+</style>

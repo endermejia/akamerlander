@@ -2,10 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import CragHero from '../../components/CragHero.astro';
 import AlertBanner from '../../components/AlertBanner.astro';
-import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import CragInfoBar from '../../components/CragInfoBar.astro';
+import SubsectorTabs from '../../components/SubsectorTabs.astro';
 import MultipitchCard from '../../components/MultipitchCard.astro';
 import TopoGrid from '../../components/TopoGrid.astro';
-import { gradeTone } from '../../data/helpers';
 import {
   ACCESS_IMAGES,
   ACCESS_TEXT,
@@ -17,13 +17,13 @@ import {
   DESCUELGUES_IMAGES,
   DESCUELGUES_TEXT,
   PENA_ALICANTE_MULTI_HERO,
-  PENA_ALICANTE_MULTI_NAV,
 } from '../../data/pena-alicante-multipitch';
 
-const ALL_ALICANTE_MULTI = [
-  ...ALICANTE_MULTI_CARNE_GROUP,
-  ...ALICANTE_MULTI_REPISA_GROUP,
-  ...ALICANTE_MULTI_CONTRAF_GROUP,
+const tabs = [
+  { id: 'carne-zaperoco', label: 'Carne Fiesta & Zaperoco', count: ALICANTE_MULTI_CARNE_GROUP.length },
+  { id: 'repisa-vias', label: 'Desde Repisa', count: ALICANTE_MULTI_REPISA_GROUP.length },
+  { id: 'contrafuerte-vias', label: 'Contrafuerte / Terapia', count: ALICANTE_MULTI_CONTRAF_GROUP.length },
+  { id: 'descenso', label: 'Descenso cumbre', count: DESCENSO_IMAGES.length },
 ];
 ---
 
@@ -34,7 +34,7 @@ const ALL_ALICANTE_MULTI = [
   <CragHero
     index="ZONA 02 // BARRANCO DEL CALDERO"
     title="Peña Alicante · Multipitch"
-    subtitle="10 vías y combinaciones hasta cumbre (100–160 m) con croquis por largos, descuelgues intermedios y descenso por el collado del Payju."
+    subtitle="10 vías y combinaciones hasta cumbre (100–160 m). Pulsa cualquier vía para desplegar sus largos y croquis."
     status="restricted"
     statusLabel="RESTRINGIDO ENE–JUN 2026"
     image={PENA_ALICANTE_MULTI_HERO}
@@ -54,158 +54,115 @@ const ALL_ALICANTE_MULTI = [
 
   <AlertBanner
     compact
-    customTitle="RESTRICCIÓN ENERO–JUNIO 2026 · PEÑA ALICANTE"
+    customTitle="RESTRICCIÓN ENE–JUN 2026 · PEÑA ALICANTE (Barranco del Caldero)"
     customBody="Temporalmente prohibida la escalada entre enero y junio de 2026 por nidificación del águila perdicera en el barranco del Caldero."
   />
 
-  <SectorScrollspy
-    items={PENA_ALICANTE_MULTI_NAV}
-    switchLabel="Ver Deportiva"
-    switchHref="/pena-alicante/deportiva"
+  <CragInfoBar
+    groupPrefix="pa-mul"
+    access={{
+      label: 'Acceso y croquis generales',
+      paragraphs: ACCESS_TEXT,
+      images: ACCESS_IMAGES,
+    }}
+    descuelgues={{
+      title: 'Descuelgues y reuniones · Peña Alicante Multipitch',
+      items: DESCUELGUES_TEXT,
+      images: DESCUELGUES_IMAGES,
+    }}
   />
 
-  <section class="page-section" id="acceso-multi" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">01 · APROXIMACIÓN &amp; ÍNDICE</span>
-          <h2 class="section-title">Acceso, descuelgues y salto rápido</h2>
+  <SubsectorTabs
+    tabs={tabs}
+    group="pa-mul-tabs"
+    ariaLabel="Zonas multipitch Peña Alicante"
+    switchLabel="Ver Deportiva"
+    switchHref="/pena-alicante/deportiva"
+  >
+    <div role="tabpanel" id="carne-zaperoco" aria-labelledby="tab-carne-zaperoco">
+      <div class="tab-panel-inner">
+        <div class="wall-bar mb-2">
+          <button type="button" class="btn btn-sm" data-toggle-all="carne-zaperoco" aria-expanded="false">
+            Expandir todas
+          </button>
+        </div>
+        <div class="mp-stack">
+          {ALICANTE_MULTI_CARNE_GROUP.map((r) => <MultipitchCard route={r} />)}
         </div>
       </div>
+    </div>
 
-      <div class="grid-2 mb-3">
-        <div class="box">
-          <h3>Acceso</h3>
-          <div class="prose-stack mt-2">
-            {ACCESS_TEXT.map((p) => <p>{p}</p>)}
+    <div role="tabpanel" id="repisa-vias" aria-labelledby="tab-repisa-vias" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="wall-bar mb-2">
+          <button type="button" class="btn btn-sm" data-toggle-all="repisa-vias" aria-expanded="false">
+            Expandir todas
+          </button>
+        </div>
+        <div class="mp-stack">
+          {ALICANTE_MULTI_REPISA_GROUP.map((r) => <MultipitchCard route={r} />)}
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="contrafuerte-vias" aria-labelledby="tab-contrafuerte-vias" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="wall-bar mb-2">
+          <button type="button" class="btn btn-sm" data-toggle-all="contrafuerte-vias" aria-expanded="false">
+            Expandir todas
+          </button>
+        </div>
+        <div class="mp-stack">
+          {ALICANTE_MULTI_CONTRAF_GROUP.map((r) => <MultipitchCard route={r} />)}
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="descenso" aria-labelledby="tab-descenso" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="box-yellow mb-3">
+          <div class="prose-stack">
+            {DESCENSO_TEXT.map((p) => <p>{p}</p>)}
           </div>
         </div>
-        <div class="box-yellow">
-          <h3>Descuelgues y reuniones</h3>
-          <ul class="notes-list mt-2">
-            {DESCUELGUES_TEXT.map((p) => <li>{p}</li>)}
-          </ul>
-        </div>
-      </div>
-
-      <div class="jump-bar mb-3">
-        <h3>Salto directo a vía ({ALL_ALICANTE_MULTI.length})</h3>
-        <div class="chip-grid">
-          {ALL_ALICANTE_MULTI.map((r) => (
-            <a class="route-chip" href={`#${r.id}`}>
-              <span>{r.name}</span>
-              <span class={`grade-badge grade-${gradeTone(r.maxGrade)}`}>{r.maxGrade}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <TopoGrid images={[...ACCESS_IMAGES, ...DESCUELGUES_IMAGES]} group="pa-multi-access" columns={3} />
-    </div>
-  </section>
-
-  <section class="page-section" id="carne-zaperoco" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">02 · ZONA DERECHA</span>
-          <h2 class="section-title">Carne Fiesta &amp; Zaperoco</h2>
-        </div>
-      </div>
-      <div class="mp-stack">
-        {ALICANTE_MULTI_CARNE_GROUP.map((r) => <MultipitchCard route={r} />)}
+        <TopoGrid images={DESCENSO_IMAGES} group="pa-multi-descenso" columns={3} />
       </div>
     </div>
-  </section>
-
-  <section class="page-section" id="repisa-vias" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">03 · DESDE LA REPISA</span>
-          <h2 class="section-title">Tonterías, Sin Reputación &amp; Ay mi Cabeza</h2>
-        </div>
-      </div>
-      <div class="mp-stack">
-        {ALICANTE_MULTI_REPISA_GROUP.map((r) => <MultipitchCard route={r} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="page-section" id="contrafuerte-vias" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">04 · CONTRAFUERTE</span>
-          <h2 class="section-title">Terapia, Cortocircuito, Infierno &amp; Angel of Death</h2>
-        </div>
-      </div>
-      <div class="mp-stack">
-        {ALICANTE_MULTI_CONTRAF_GROUP.map((r) => <MultipitchCard route={r} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="page-section" id="descenso" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">05 · DESCENSO</span>
-          <h2 class="section-title">Descenso desde cumbre</h2>
-        </div>
-      </div>
-
-      <div class="box-yellow mb-3">
-        <div class="prose-stack">
-          {DESCENSO_TEXT.map((p) => <p>{p}</p>)}
-        </div>
-      </div>
-
-      <TopoGrid images={DESCENSO_IMAGES} group="pa-multi-descenso" columns={3} />
-    </div>
-  </section>
+  </SubsectorTabs>
 </Layout>
 
 <style>
-  .jump-bar {
-    padding: 1.15rem 1.25rem;
-    background: var(--dark-bg);
-    color: var(--bg);
-    border: 3px solid var(--ink);
-    box-shadow: var(--shadow);
-  }
-  .jump-bar h3 {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--yellow);
-    margin-bottom: 0.7rem;
-  }
-  .chip-grid {
+  .wall-bar {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .route-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.6rem;
-    background: #1d1d1d;
-    border: 2px solid #f4f1ea;
-    color: var(--bg);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-  }
-  .route-chip:hover {
-    background: var(--yellow);
-    color: var(--ink);
-    border-color: var(--yellow);
+    justify-content: flex-end;
   }
   .mp-stack {
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 0.75rem;
   }
 </style>
+
+<script>
+  document.querySelectorAll('[data-toggle-all]').forEach((btn) => {
+    const panelId = (btn as HTMLElement).dataset.toggleAll;
+    if (!panelId) return;
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const cards = Array.from(panel.querySelectorAll('.mp-card')) as HTMLDetailsElement[];
+
+    const sync = () => {
+      const allOpen = cards.length > 0 && cards.every((c) => c.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Contraer todas' : 'Expandir todas';
+    };
+
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('aria-expanded') !== 'true';
+      cards.forEach((c) => { c.open = next; });
+      sync();
+    });
+
+    cards.forEach((c) => c.addEventListener('toggle', sync));
+  });
+</script>

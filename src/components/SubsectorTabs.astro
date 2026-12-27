@@ -1,0 +1,257 @@
+---
+export interface TabDefinition {
+  id: string;
+  label: string;
+  count?: string | number;
+}
+
+interface Props {
+  tabs: TabDefinition[];
+  group: string;
+  ariaLabel?: string;
+  switchLabel?: string;
+  switchHref?: string;
+}
+
+const {
+  tabs,
+  group,
+  ariaLabel = 'Subsectores',
+  switchLabel,
+  switchHref,
+} = Astro.props;
+---
+
+<div class="subtabs-wrap" data-tabs-group={group}>
+  <div class="subtabs-sticky">
+    <div class="container subtabs-bar">
+      <div class="subtabs-list" role="tablist" aria-label={ariaLabel}>
+        {tabs.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${tab.id}`}
+            class="subtab-btn"
+            data-tab-target={tab.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span>{tab.label}</span>
+            {tab.count !== undefined && <span class="tab-count">{tab.count}</span>}
+          </button>
+        ))}
+      </div>
+
+      {switchHref && switchLabel && (
+        <a class="subtabs-switch" href={switchHref}>⇄ {switchLabel}</a>
+      )}
+    </div>
+  </div>
+
+  <div class="container subtabs-panels">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .subtabs-sticky {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 88;
+    background: var(--surface);
+    border-bottom: 3px solid var(--ink);
+  }
+  .subtabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0;
+  }
+  .subtabs-list {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-snap-type: inline proximity;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .subtab-btn {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 0.9rem;
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    border-inline-end: 2px solid var(--surface-alt);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .subtab-btn:hover {
+    background: var(--surface-alt);
+  }
+  .subtab-btn[aria-selected='true'] {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .subtab-btn[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 4px solid var(--ink);
+  }
+  .tab-count {
+    font-size: 0.66rem;
+    padding: 0.1rem 0.34rem;
+    background: var(--ink);
+    color: var(--yellow);
+    line-height: 1.2;
+  }
+  .subtabs-switch {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.38rem 0.65rem;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+    margin-block: 0.4rem;
+  }
+  .subtabs-switch:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+  .subtabs-panels {
+    padding-bottom: 2.5rem;
+  }
+  @media (max-width: 640px) {
+    .subtabs-bar {
+      gap: 0.4rem;
+    }
+    .subtabs-switch {
+      display: none;
+    }
+    .subtab-btn {
+      padding: 0.65rem 0.7rem;
+      font-size: 0.7rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-tabs-group]').forEach((root) => {
+    const tablist = root.querySelector('[role="tablist"]');
+    if (!tablist) return;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    const panels = Array.from(root.querySelectorAll(':scope > .subtabs-panels > [role="tabpanel"]')) as HTMLElement[];
+
+    const activate = (targetId: string, opts?: { focusTab?: boolean; scrollPanel?: boolean; scrollToEl?: Element | null }) => {
+      const idx = tabs.findIndex((t) => t.dataset.tabTarget === targetId);
+      if (idx === -1) return false;
+
+      tabs.forEach((tab, i) => {
+        const active = i === idx;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && opts?.focusTab) {
+          tab.focus();
+        }
+        if (active) {
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+
+      panels.forEach((panel) => {
+        const active = panel.id === targetId;
+        if (active) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
+      });
+
+      if (opts?.scrollToEl) {
+        requestAnimationFrame(() => {
+          opts.scrollToEl?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+      } else if (opts?.scrollPanel) {
+        const bar = root.querySelector('.subtabs-sticky');
+        bar?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      return true;
+    };
+
+    const resolveHash = (scroll = false) => {
+      const raw = window.location.hash.replace(/^#/, '');
+      if (!raw) return;
+      const decoded = decodeURIComponent(raw);
+
+      // Direct panel ID match
+      if (panels.some((p) => p.id === decoded)) {
+        activate(decoded, { scrollPanel: scroll });
+        return;
+      }
+
+      // Element nested inside one of the panels (e.g. a multipitch route card!)
+      const targetEl = document.getElementById(decoded);
+      if (!targetEl) return;
+      const parentPanel = targetEl.closest('[role="tabpanel"]') as HTMLElement | null;
+      if (parentPanel && panels.includes(parentPanel)) {
+        if (targetEl instanceof HTMLDetailsElement) {
+          targetEl.open = true;
+        }
+        activate(parentPanel.id, { scrollToEl: targetEl });
+      }
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.dataset.tabTarget;
+        if (!targetId) return;
+        activate(targetId);
+        history.replaceState(null, '', `#${targetId}`);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next === -1) return;
+        e.preventDefault();
+        const nextId = tabs[next].dataset.tabTarget;
+        if (nextId) {
+          activate(nextId, { focusTab: true });
+          history.replaceState(null, '', `#${nextId}`);
+        }
+      });
+    });
+
+    // Support browser find-in-page revealing a hidden="until-found" panel
+    panels.forEach((panel) => {
+      panel.addEventListener('beforematch', () => {
+        activate(panel.id);
+      });
+    });
+
+    // Initial deep-link resolution & hashchange
+    resolveHash(true);
+    window.addEventListener('hashchange', () => resolveHash(true));
+  });
+</script>

@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import CragHero from '../components/CragHero.astro';
 import AlertBanner from '../components/AlertBanner.astro';
-import SectorScrollspy from '../components/SectorScrollspy.astro';
+import CragInfoBar from '../components/CragInfoBar.astro';
+import SubsectorTabs from '../components/SubsectorTabs.astro';
 import RouteTable from '../components/RouteTable.astro';
 import TopoGrid from '../components/TopoGrid.astro';
 import {
@@ -10,13 +11,18 @@ import {
   SHERPA_GALLERY,
   SHERPA_HERO,
   SHERPA_INTRO,
-  SHERPA_NAV,
   SHERPA_ROUTES,
   SHERPA_TOPOS,
   SHERPITA_INTRO,
   SHERPITA_ROUTES,
   SHERPITA_TOPO,
 } from '../data/sherpa';
+
+const tabs = [
+  { id: 'sector-sherpa', label: 'Sector Sherpa', count: SHERPA_ROUTES.length },
+  { id: 'sector-sherpita', label: 'Sector Sherpita', count: SHERPITA_ROUTES.length },
+  { id: 'galeria', label: 'Galería', count: SHERPA_GALLERY.length },
+];
 ---
 
 <Layout
@@ -43,107 +49,70 @@ import {
   <AlertBanner
     variant="open"
     compact
-    customTitle="MAYO 2026 · SHERPA Y CAFÉ PARAÍSO ABIERTOS"
+    customTitle="MAYO 2026: SHERPA Y CAFÉ PARAÍSO ABIERTOS (Sherpita en aviso Barranco del Caldero)"
     customBody="Mayo del 2026 se puede escalar en Sherpa y Café Paraíso. Atención: el sector Sherpita figura dentro del aviso Ene–Jun 2026 del Barranco del Caldero por nidificación del águila perdicera."
   />
 
-  <SectorScrollspy items={SHERPA_NAV} />
+  <CragInfoBar
+    groupPrefix="sherpa"
+    access={{
+      label: 'Acceso, historia y roca',
+      paragraphs: SHERPA_INTRO,
+    }}
+    credits={{
+      label: 'Créditos de apertura',
+      items: SHERPA_CREDITS,
+    }}
+  />
 
-  <section class="page-section" id="acceso-historia" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">01 · HISTORIA &amp; ACCESO</span>
-          <h2 class="section-title">Acceso, roca y aperturistas</h2>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="box">
-          <h3>Información general</h3>
-          <div class="prose-stack mt-2">
-            {SHERPA_INTRO.map((p) => <p>{p}</p>)}
+  <SubsectorTabs tabs={tabs} group="sherpa-tabs" ariaLabel="Sectores Sherpa y galería">
+    <div role="tabpanel" id="sector-sherpa" aria-labelledby="tab-sector-sherpa">
+      <div class="tab-panel-inner">
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={SHERPA_TOPOS} group="sherpa-topos" columns={2} />
           </div>
-          <a class="btn btn-primary btn-sm mt-3" href="/cafe-paraiso">
-            ¿Hace mucho viento? Ver Café Paraíso →
-          </a>
-        </div>
-        <div class="box-dark">
-          <span class="badge badge-open">CRÉDITOS DE APERTURA</span>
-          <ul class="notes-list mt-2">
-            {SHERPA_CREDITS.map((c) => <li>{c}</li>)}
-          </ul>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="sherpa-main"
+              title="Sector Sherpa (1–37)"
+              routes={SHERPA_ROUTES}
+            />
+          </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section class="page-section" id="sector-sherpa" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">02 · SECTOR PRINCIPAL · ABIERTO MAYO 2026</span>
-          <h2 class="section-title">Sector Sherpa (Vías 1–37)</h2>
+    <div role="tabpanel" id="sector-sherpita" aria-labelledby="tab-sector-sherpita" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="box-yellow mb-3">
+          <div class="prose-stack">
+            {SHERPITA_INTRO.map((p) => <p>{p}</p>)}
+            <p>
+              <strong>Aviso 2026:</strong> Sherpita aparece citado en el listado de sectores del Barranco del Caldero con prohibición temporal entre enero y junio de 2026 por nidificación del águila perdicera.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="mb-3">
-        <TopoGrid images={SHERPA_TOPOS} group="sherpa-topos" columns={3} />
-      </div>
-
-      <RouteTable
-        tableId="sherpa-main"
-        title="Sector Sherpa (1–37)"
-        routes={SHERPA_ROUTES}
-      />
-    </div>
-  </section>
-
-  <section class="page-section" id="sector-sherpita" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">03 · SUBSECTOR · AVISO BARRANCO DEL CALDERO</span>
-          <h2 class="section-title">Sector Sherpita</h2>
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={[SHERPITA_TOPO]} group="sherpita-topo" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="sherpita"
+              title="Sector Sherpita (1–7 + variante)"
+              routes={SHERPITA_ROUTES}
+            />
+          </div>
         </div>
-        <span class="badge badge-restricted">▲ RESTRICCIÓN ENE–JUN 2026</span>
-      </div>
-
-      <div class="box-yellow mb-3">
-        <div class="prose-stack">
-          {SHERPITA_INTRO.map((p) => <p>{p}</p>)}
-          <p>
-            <strong>Aviso 2026:</strong> Sherpita aparece citado en el listado de sectores del Barranco del Caldero con prohibición temporal entre enero y junio de 2026 por nidificación del águila perdicera.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid-2 align-start">
-        <TopoGrid images={[SHERPITA_TOPO]} group="sherpita-topo" columns={2} />
-        <RouteTable
-          tableId="sherpita"
-          title="Sector Sherpita (1–7 + variante)"
-          routes={SHERPITA_ROUTES}
-        />
       </div>
     </div>
-  </section>
 
-  <section class="page-section" id="galeria" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">04 · FOTOS</span>
-          <h2 class="section-title">Galería Sherpa (13 fotos)</h2>
-        </div>
+    <div role="tabpanel" id="galeria" aria-labelledby="tab-galeria" hidden="until-found">
+      <div class="tab-panel-inner">
+        <TopoGrid images={SHERPA_GALLERY} group="sherpa-gallery" columns={4} />
       </div>
-      <TopoGrid images={SHERPA_GALLERY} group="sherpa-gallery" columns={4} />
     </div>
-  </section>
+  </SubsectorTabs>
 </Layout>
-
-<style>
-  .align-start {
-    align-items: start;
-  }
-</style>

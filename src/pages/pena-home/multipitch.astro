@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import CragHero from '../../components/CragHero.astro';
-import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import CragInfoBar from '../../components/CragInfoBar.astro';
+import SubsectorTabs from '../../components/SubsectorTabs.astro';
 import MultipitchCard from '../../components/MultipitchCard.astro';
 import TopoGrid from '../../components/TopoGrid.astro';
-import { gradeTone } from '../../data/helpers';
 import {
   MULTI_INTRO_NOTES,
   MULTI_OVERVIEW_IMAGES,
@@ -13,10 +13,18 @@ import {
   PARED_IZQUIERDA_MULTI,
   PARED_IZQ_MULTI_OVERVIEW,
   PENA_HOME_MULTI_HERO,
-  PENA_HOME_MULTI_NAV,
   RAPEL_IMAGES,
   RAPEL_TEXT,
 } from '../../data/pena-home-multipitch';
+
+const legendImages = MULTI_OVERVIEW_IMAGES.filter((i) => i.kind === 'legend');
+const accessImages = MULTI_OVERVIEW_IMAGES.filter((i) => i.kind !== 'legend');
+
+const tabs = [
+  { id: 'pared-izquierda', label: 'Pared Izquierda', count: PARED_IZQUIERDA_MULTI.length },
+  { id: 'pared-derecha', label: 'Pared Derecha', count: PARED_DERECHA_MULTI.length },
+  { id: 'rapel', label: 'Rápel y descenso', count: RAPEL_IMAGES.length },
+];
 ---
 
 <Layout
@@ -26,7 +34,7 @@ import {
   <CragHero
     index="ZONA 01 // CABEÇÓ D'OR"
     title="Penya de l'Home · Multipitch"
-    subtitle="Vías de varios largos hasta cumbre equipadas con parabolt para cuerda simple. Incluye índice de salto directo a cada vía y línea de rápel."
+    subtitle="Vías de varios largos en formato lista compacta. Pulsa cualquier vía para desplegar sus largos, descuelgues y croquis."
     status="open"
     statusLabel="ABIERTO"
     image={PENA_HOME_MULTI_HERO}
@@ -44,174 +52,119 @@ import {
     ]}
   />
 
-  <SectorScrollspy
-    items={PENA_HOME_MULTI_NAV}
-    switchLabel="Ver Deportiva"
-    switchHref="/pena-home/deportiva"
+  <CragInfoBar
+    groupPrefix="ph-mul"
+    access={{
+      label: 'Vistas generales y senderos',
+      paragraphs: [MULTI_INTRO_NOTES[0], MULTI_INTRO_NOTES[1]],
+      images: accessImages,
+    }}
+    descuelgues={{
+      title: "Material, reuniones y descuelgues · Multipitch",
+      items: MULTI_INTRO_NOTES,
+      images: legendImages,
+    }}
   />
 
-  <section class="page-section" id="info-multi" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">01 · INFO GENERAL &amp; SALTO RÁPIDO</span>
-          <h2 class="section-title">Material, descuelgues e índice de vías</h2>
+  <SubsectorTabs
+    tabs={tabs}
+    group="ph-mul-tabs"
+    ariaLabel="Paredes multipitch Penya de l'Home"
+    switchLabel="Ver Deportiva"
+    switchHref="/pena-home/deportiva"
+  >
+    <!-- PARED IZQUIERDA -->
+    <div role="tabpanel" id="pared-izquierda" aria-labelledby="tab-pared-izquierda">
+      <div class="tab-panel-inner">
+        <div class="wall-toolbar mb-2">
+          <details class="b-disclosure wall-topo-toggle">
+            <summary>Ver croquis general Pared Izquierda</summary>
+            <div class="b-disclosure-body">
+              <TopoGrid images={[PARED_IZQ_MULTI_OVERVIEW]} group="ph-multi-izq-overview" columns={2} />
+            </div>
+          </details>
+          <button type="button" class="btn btn-sm" data-toggle-all="pared-izquierda" aria-expanded="false">
+            Expandir todas
+          </button>
         </div>
-      </div>
 
-      <div class="box mb-3">
-        <ul class="notes-list">
-          {MULTI_INTRO_NOTES.map((n) => <li>{n}</li>)}
-        </ul>
-      </div>
-
-      <div class="jump-panel mb-3">
-        <div class="jump-col">
-          <h3>Pared Izquierda (6 vías)</h3>
-          <div class="chip-grid">
-            {PARED_IZQUIERDA_MULTI.map((r) => (
-              <a class="route-chip" href={`#${r.id}`}>
-                <span class="chip-num">{r.num}</span>
-                <span class="chip-name">{r.name}</span>
-                <span class={`grade-badge grade-${gradeTone(r.maxGrade)}`}>{r.maxGrade}</span>
-              </a>
-            ))}
-          </div>
+        <div class="mp-stack">
+          {PARED_IZQUIERDA_MULTI.map((route) => <MultipitchCard route={route} />)}
         </div>
-        <div class="jump-col">
-          <h3>Pared Derecha (13 vías)</h3>
-          <div class="chip-grid">
-            {PARED_DERECHA_MULTI.map((r) => (
-              <a class="route-chip" href={`#${r.id}`}>
-                <span class="chip-num">{r.num}</span>
-                <span class="chip-name">{r.name}</span>
-                <span class={`grade-badge grade-${gradeTone(r.maxGrade)}`}>{r.maxGrade}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <TopoGrid images={MULTI_OVERVIEW_IMAGES} group="ph-multi-overview" columns={3} />
-    </div>
-  </section>
-
-  <section class="page-section" id="pared-izquierda" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">02 · PARED IZQUIERDA</span>
-          <h2 class="section-title">Pared Izquierda (6 vías)</h2>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <TopoGrid images={[PARED_IZQ_MULTI_OVERVIEW]} group="ph-multi-izq-overview" columns={2} />
-      </div>
-
-      <div class="mp-stack">
-        {PARED_IZQUIERDA_MULTI.map((route) => (
-          <MultipitchCard route={route} />
-        ))}
       </div>
     </div>
-  </section>
 
-  <section class="page-section" id="pared-derecha" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">03 · PARED DERECHA</span>
-          <h2 class="section-title">Pared Derecha (13 vías)</h2>
+    <!-- PARED DERECHA -->
+    <div role="tabpanel" id="pared-derecha" aria-labelledby="tab-pared-derecha" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="wall-toolbar mb-2">
+          <details class="b-disclosure wall-topo-toggle">
+            <summary>Ver croquis general Pared Derecha</summary>
+            <div class="b-disclosure-body">
+              <TopoGrid images={[PARED_DER_MULTI_OVERVIEW]} group="ph-multi-der-overview" columns={2} />
+            </div>
+          </details>
+          <button type="button" class="btn btn-sm" data-toggle-all="pared-derecha" aria-expanded="false">
+            Expandir todas
+          </button>
+        </div>
+
+        <div class="mp-stack">
+          {PARED_DERECHA_MULTI.map((route) => <MultipitchCard route={route} />)}
         </div>
       </div>
-
-      <div class="mb-3">
-        <TopoGrid images={[PARED_DER_MULTI_OVERVIEW]} group="ph-multi-der-overview" columns={2} />
-      </div>
-
-      <div class="mp-stack">
-        {PARED_DERECHA_MULTI.map((route) => (
-          <MultipitchCard route={route} />
-        ))}
-      </div>
     </div>
-  </section>
 
-  <section class="page-section" id="rapel" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">04 · DESCENSO</span>
-          <h2 class="section-title">Línea de rápel y descenso</h2>
+    <!-- RÁPEL Y DESCENSO -->
+    <div role="tabpanel" id="rapel" aria-labelledby="tab-rapel" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="box-yellow mb-3">
+          {RAPEL_TEXT.map((p) => <p>{p}</p>)}
         </div>
+        <TopoGrid images={RAPEL_IMAGES} group="ph-multi-rapel" columns={2} />
       </div>
-
-      <div class="box-yellow mb-3">
-        {RAPEL_TEXT.map((p) => <p>{p}</p>)}
-      </div>
-
-      <TopoGrid images={RAPEL_IMAGES} group="ph-multi-rapel" columns={2} />
     </div>
-  </section>
+  </SubsectorTabs>
 </Layout>
 
 <style>
-  .jump-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: 1.25rem;
-    padding: 1.25rem;
-    background: var(--dark-bg);
-    color: var(--bg);
-    border: 3px solid var(--ink);
-    box-shadow: var(--shadow);
-  }
-  .jump-col h3 {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--yellow);
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 2px solid #333;
-  }
-  .chip-grid {
+  .wall-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
-  .route-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.55rem;
-    background: #1d1d1d;
-    border: 2px solid #f4f1ea;
-    text-decoration: none;
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-  }
-  .route-chip:hover {
-    background: var(--yellow);
-    color: var(--ink);
-    border-color: var(--yellow);
-  }
-  .chip-num {
-    color: var(--yellow);
-  }
-  .route-chip:hover .chip-num {
-    color: var(--ink);
+  .wall-topo-toggle {
+    flex: 1 1 280px;
   }
   .mp-stack {
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
-  }
-  @media (max-width: 860px) {
-    .jump-panel {
-      grid-template-columns: 1fr;
-    }
+    gap: 0.75rem;
   }
 </style>
+
+<script>
+  document.querySelectorAll('[data-toggle-all]').forEach((btn) => {
+    const panelId = (btn as HTMLElement).dataset.toggleAll;
+    if (!panelId) return;
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const cards = Array.from(panel.querySelectorAll('.mp-card')) as HTMLDetailsElement[];
+
+    const sync = () => {
+      const allOpen = cards.length > 0 && cards.every((c) => c.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Contraer todas' : 'Expandir todas';
+    };
+
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('aria-expanded') !== 'true';
+      cards.forEach((c) => { c.open = next; });
+      sync();
+    });
+
+    cards.forEach((c) => c.addEventListener('toggle', sync));
+  });
+</script>

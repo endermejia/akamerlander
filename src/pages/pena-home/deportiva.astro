@@ -1,9 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import CragHero from '../../components/CragHero.astro';
-import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import CragInfoBar from '../../components/CragInfoBar.astro';
+import SubsectorTabs from '../../components/SubsectorTabs.astro';
 import RouteTable from '../../components/RouteTable.astro';
 import TopoGrid from '../../components/TopoGrid.astro';
+import GalleryDisclosure from '../../components/GalleryDisclosure.astro';
 import {
   ACCESS_IMAGES,
   ACCESS_TEXT,
@@ -20,7 +22,6 @@ import {
   PARED_IZQ_ROUTES,
   PARED_IZQ_TOPOS,
   PENA_HOME_DEPORTIVA_HERO,
-  PENA_HOME_DEPORTIVA_NAV,
   REPISA_IZQ_NOTE,
   REPISA_IZQ_ROUTES,
   REPISA_IZQ_TOPO,
@@ -30,6 +31,23 @@ import {
   TECHO_NOTES,
   TECHO_TOPOS,
 } from '../../data/pena-home-deportiva';
+
+const muroTopos = MURO_PRINCIPAL_TOPOS.filter((i) => i.kind !== 'photo');
+const muroPhotos = MURO_PRINCIPAL_TOPOS.filter((i) => i.kind === 'photo');
+
+const repisaTopos = REPISA_TOPOS.filter((i) => i.kind !== 'photo');
+const repisaPhotos = [...REPISA_TOPOS.filter((i) => i.kind === 'photo'), ...LOCURA_GALLERY];
+
+const izqTopos = PARED_IZQ_TOPOS.filter((i) => i.kind !== 'photo');
+const izqPhotos = PARED_IZQ_TOPOS.filter((i) => i.kind === 'photo');
+
+const tabs = [
+  { id: 'muro-principal', label: 'Muro Principal', count: MURO_PRINCIPAL_ROUTES.length },
+  { id: 'repisa', label: 'Desde la Repisa', count: REPISA_ROUTES.length },
+  { id: 'techo', label: 'El Techo', count: 'Info' },
+  { id: 'pared-izquierda', label: 'Pared Izquierda', count: PARED_IZQ_ROUTES.length },
+  { id: 'repisa-izquierda', label: 'Repisa Izquierda', count: REPISA_IZQ_ROUTES.length },
+];
 ---
 
 <Layout
@@ -39,7 +57,7 @@ import {
   <CragHero
     index="ZONA 01 // CABEÇÓ D'OR"
     title="Penya de l'Home"
-    subtitle="Vías deportivas hasta 55 m sobre chorreras y placas de caliza. 5 subsectores completos con croquis y desglose de reuniones."
+    subtitle="Deportiva hasta 55 m sobre chorreras y placas de caliza. Elige tu subsector en las pestañas para ver croquis y vías al instante."
     status="open"
     statusLabel="ABIERTO"
     image={PENA_HOME_DEPORTIVA_HERO}
@@ -57,216 +75,182 @@ import {
     ]}
   />
 
-  <SectorScrollspy
-    items={PENA_HOME_DEPORTIVA_NAV}
-    switchLabel="Ver Multipitch"
-    switchHref="/pena-home/multipitch"
+  <CragInfoBar
+    groupPrefix="ph-dep"
+    access={{
+      label: 'Cómo llegar y mapas (7)',
+      paragraphs: ACCESS_TEXT,
+      images: ACCESS_IMAGES,
+    }}
+    conditions={{
+      label: 'Sol, viento y época',
+      paragraphs: ORIENTATION_TEXT,
+    }}
+    credits={{
+      label: 'Créditos Pared Izquierda',
+      items: PARED_IZQ_CREDITS,
+    }}
+    descuelgues={{
+      title: "Descuelgues y reuniones · Penya de l'Home",
+      items: DESCUELGUES_TEXT,
+      images: DESCUELGUES_IMAGES,
+    }}
   />
 
-  <section class="page-section" id="acceso" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">01 · APROXIMACIÓN &amp; CLIMA</span>
-          <h2 class="section-title">Acceso y condiciones</h2>
-        </div>
-      </div>
-
-      <div class="grid-2 mb-3">
-        <div class="box">
-          <h3>Aproximación</h3>
-          <div class="prose-stack mt-2">
-            {ACCESS_TEXT.map((p) => <p>{p}</p>)}
+  <SubsectorTabs
+    tabs={tabs}
+    group="ph-dep-tabs"
+    ariaLabel="Subsectores de Penya de l'Home deportiva"
+    switchLabel="Ver Multipitch"
+    switchHref="/pena-home/multipitch"
+  >
+    <!-- TAB 1: MURO PRINCIPAL -->
+    <div role="tabpanel" id="muro-principal" aria-labelledby="tab-muro-principal">
+      <div class="tab-panel-inner">
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={muroTopos} group="ph-dep-muro" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="ph-muro-principal"
+              title="Muro Principal (1–24)"
+              routes={MURO_PRINCIPAL_ROUTES}
+            />
           </div>
         </div>
-        <div class="box-yellow">
-          <h3>Orientación y temperaturas</h3>
-          <div class="prose-stack mt-2">
-            {ORIENTATION_TEXT.map((p) => <p>{p}</p>)}
+        {muroPhotos.length > 0 && (
+          <GalleryDisclosure
+            label="Fotos de Muro Principal"
+            images={muroPhotos}
+            group="ph-dep-muro-fotos"
+            columns={3}
+          />
+        )}
+      </div>
+    </div>
+
+    <!-- TAB 2: DESDE LA REPISA -->
+    <div role="tabpanel" id="repisa" aria-labelledby="tab-repisa" hidden="until-found">
+      <div class="tab-panel-inner">
+        <details class="b-disclosure mb-2">
+          <summary>Notas de acceso a la repisa y descenso</summary>
+          <div class="b-disclosure-body">
+            <ul class="notes-list">
+              {REPISA_NOTES.map((n) => <li>{n}</li>)}
+            </ul>
+          </div>
+        </details>
+
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={repisaTopos} group="ph-dep-repisa" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="ph-repisa"
+              title="Vías desde la Repisa"
+              routes={REPISA_ROUTES}
+            />
           </div>
         </div>
-      </div>
 
-      <TopoGrid images={ACCESS_IMAGES} group="ph-dep-access" columns={4} />
-    </div>
-  </section>
-
-  <section class="page-section" id="descuelgues" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">02 · EQUIPAMIENTO</span>
-          <h2 class="section-title">Descuelgues y reuniones</h2>
-        </div>
-        <a class="btn btn-blue btn-sm" href="/pena-home/multipitch">Ver vías hasta cumbre (Multipitch) →</a>
-      </div>
-
-      <div class="box mb-3">
-        <ul class="notes-list">
-          {DESCUELGUES_TEXT.map((p) => <li>{p}</li>)}
-        </ul>
-      </div>
-
-      <TopoGrid images={DESCUELGUES_IMAGES} group="ph-dep-legend" columns={2} />
-    </div>
-  </section>
-
-  <section class="page-section" id="muro-principal" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">03 · SUBSECTOR</span>
-          <h2 class="section-title">Muro Principal (Vías 1–24)</h2>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <TopoGrid images={MURO_PRINCIPAL_TOPOS} group="ph-dep-muro" columns={3} />
-      </div>
-
-      <RouteTable
-        tableId="ph-muro-principal"
-        title="Listado Muro Principal (1–24)"
-        routes={MURO_PRINCIPAL_ROUTES}
-      />
-    </div>
-  </section>
-
-  <section class="page-section" id="repisa" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">04 · SUBSECTOR</span>
-          <h2 class="section-title">Vías desde la Repisa</h2>
-        </div>
-      </div>
-
-      <div class="box mb-3">
-        <ul class="notes-list">
-          {REPISA_NOTES.map((n) => <li>{n}</li>)}
-        </ul>
-      </div>
-
-      <div class="mb-3">
-        <TopoGrid images={REPISA_TOPOS} group="ph-dep-repisa" columns={3} />
-      </div>
-
-      <RouteTable
-        tableId="ph-repisa"
-        title="Vías desde la Repisa"
-        routes={REPISA_ROUTES}
-      />
-
-      <div class="mt-4">
-        <h3 class="sub-gallery-title mb-2">Galería: Locura Galopante 7c+ (L2 desde repisa)</h3>
-        <TopoGrid images={LOCURA_GALLERY} group="ph-dep-locura" columns={4} />
-      </div>
-    </div>
-  </section>
-
-  <section class="page-section" id="techo" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">05 · SUBSECTOR</span>
-          <h2 class="section-title">Vías que recorren el Techo</h2>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <TopoGrid images={TECHO_TOPOS} group="ph-dep-techo" columns={2} />
-      </div>
-
-      <div class="grid-2 mb-3">
-        <div class="box">
-          <h3>Notas de las vías del techo</h3>
-          <ul class="notes-list mt-2">
-            {TECHO_NOTES.map((n) => <li>{n}</li>)}
-          </ul>
-        </div>
-        <div class="box-dark">
-          <span class="badge badge-partial">{DIRECTISIMA_NOTE.title}</span>
-          <p class="mt-2"><strong>{DIRECTISIMA_NOTE.openers}</strong></p>
-          <p class="mt-1">{DIRECTISIMA_NOTE.body}</p>
-        </div>
-      </div>
-
-      <h3 class="sub-gallery-title mb-2">Galería: Gestiona la mente</h3>
-      <TopoGrid images={GESTIONA_GALLERY} group="ph-dep-gestiona" columns={4} />
-    </div>
-  </section>
-
-  <section class="page-section" id="pared-izquierda" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">06 · SUBSECTOR</span>
-          <h2 class="section-title">Pared Izquierda</h2>
-        </div>
-      </div>
-
-      <div class="grid-2 mb-3">
-        <div class="box">
-          <h3>Características</h3>
-          <ul class="notes-list mt-2">
-            {PARED_IZQ_NOTES.map((n) => <li>{n}</li>)}
-          </ul>
-        </div>
-        <div class="box-yellow">
-          <h3>Aperturas y créditos</h3>
-          <ul class="notes-list mt-2">
-            {PARED_IZQ_CREDITS.map((c) => <li>{c}</li>)}
-          </ul>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <TopoGrid images={PARED_IZQ_TOPOS} group="ph-dep-izq" columns={3} />
-      </div>
-
-      <RouteTable
-        tableId="ph-pared-izq"
-        title="Pared Izquierda (1–10)"
-        routes={PARED_IZQ_ROUTES}
-      />
-    </div>
-  </section>
-
-  <section class="page-section" id="repisa-izquierda" tabindex="-1">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">07 · SUBSECTOR</span>
-          <h2 class="section-title">Repisa Pared Izquierda</h2>
-        </div>
-      </div>
-
-      <div class="box mb-3">
-        <p>{REPISA_IZQ_NOTE}</p>
-      </div>
-
-      <div class="grid-2 align-start">
-        <TopoGrid images={REPISA_IZQ_TOPO} group="ph-dep-repisa-izq" columns={2} />
-        <RouteTable
-          tableId="ph-repisa-izq"
-          title="Repisa Izquierda (3–6)"
-          routes={REPISA_IZQ_ROUTES}
+        <GalleryDisclosure
+          label="Galería: Repisa y Locura Galopante L2"
+          images={repisaPhotos}
+          group="ph-dep-locura"
+          columns={4}
         />
       </div>
     </div>
-  </section>
-</Layout>
 
-<style>
-  .sub-gallery-title {
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    background: var(--ink);
-    color: var(--yellow);
-    display: inline-block;
-    padding: 0.3rem 0.65rem;
-  }
-  .align-start {
-    align-items: start;
-  }
-</style>
+    <!-- TAB 3: EL TECHO -->
+    <div role="tabpanel" id="techo" aria-labelledby="tab-techo" hidden="until-found">
+      <div class="tab-panel-inner">
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={TECHO_TOPOS} group="ph-dep-techo" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <div class="box mb-2">
+              <h3>Notas de las vías del techo</h3>
+              <ul class="notes-list mt-2">
+                {TECHO_NOTES.map((n) => <li>{n}</li>)}
+              </ul>
+            </div>
+            <div class="box-dark">
+              <span class="badge badge-partial">{DIRECTISIMA_NOTE.title}</span>
+              <p class="mt-2"><strong>{DIRECTISIMA_NOTE.openers}</strong></p>
+              <p class="mt-1">{DIRECTISIMA_NOTE.body}</p>
+            </div>
+          </div>
+        </div>
+
+        <GalleryDisclosure
+          label="Galería: Gestiona la mente"
+          images={GESTIONA_GALLERY}
+          group="ph-dep-gestiona"
+          columns={4}
+        />
+      </div>
+    </div>
+
+    <!-- TAB 4: PARED IZQUIERDA -->
+    <div role="tabpanel" id="pared-izquierda" aria-labelledby="tab-pared-izquierda" hidden="until-found">
+      <div class="tab-panel-inner">
+        <details class="b-disclosure mb-2">
+          <summary>Notas de la Pared Izquierda y aperturistas</summary>
+          <div class="b-disclosure-body">
+            <ul class="notes-list">
+              {PARED_IZQ_NOTES.map((n) => <li>{n}</li>)}
+            </ul>
+            <ul class="notes-list mt-2">
+              {PARED_IZQ_CREDITS.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        </details>
+
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={izqTopos} group="ph-dep-izq" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="ph-pared-izq"
+              title="Pared Izquierda (1–10)"
+              routes={PARED_IZQ_ROUTES}
+            />
+          </div>
+        </div>
+
+        {izqPhotos.length > 0 && (
+          <GalleryDisclosure
+            label="Fotos de Pared Izquierda"
+            images={izqPhotos}
+            group="ph-dep-izq-fotos"
+            columns={3}
+          />
+        )}
+      </div>
+    </div>
+
+    <!-- TAB 5: REPISA IZQUIERDA -->
+    <div role="tabpanel" id="repisa-izquierda" aria-labelledby="tab-repisa-izquierda" hidden="until-found">
+      <div class="tab-panel-inner">
+        <p class="box-yellow mb-2">{REPISA_IZQ_NOTE}</p>
+        <div class="split-topo">
+          <div class="split-topo-media">
+            <TopoGrid images={REPISA_IZQ_TOPO} group="ph-dep-repisa-izq" columns={2} />
+          </div>
+          <div class="split-topo-list">
+            <RouteTable
+              tableId="ph-repisa-izq"
+              title="Repisa Izquierda (3–6)"
+              routes={REPISA_IZQ_ROUTES}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </SubsectorTabs>
+</Layout>
