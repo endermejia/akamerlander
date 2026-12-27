@@ -1,12 +1,12 @@
 # AK // CABEÇÓ D'OR — Guía de Escalada (Brutalist Astro Redesign)
 
 <p align="left">
-  <a href="https://akamerlander.vercel.app/"><img src="https://img.shields.io/badge/LIVE_DEMO-VERCEL-0D0D0D?style=for-the-badge&logo=vercel&logoColor=FFE600" alt="Live Demo on Vercel" /></a>
-  <img src="https://img.shields.io/badge/ASTRO-7.5-FFE600?style=for-the-badge&logo=astro&logoColor=0D0D0D" alt="Astro 7.5" />
-  <img src="https://img.shields.io/badge/TYPESCRIPT-STRICT-0047FF?style=for-the-badge&logo=typescript&logoColor=FFFFFF" alt="TypeScript Strict" />
-  <img src="https://img.shields.io/badge/BUN-1.4-0D0D0D?style=for-the-badge&logo=bun&logoColor=FFFFFF" alt="Bun" />
-  <img src="https://img.shields.io/badge/VÍAS-203-00E054?style=for-the-badge" alt="203 vías" />
-  <img src="https://img.shields.io/badge/IMÁGENES-175_WEBP-FF3B00?style=for-the-badge" alt="175 WebP locales" />
+  <a href="https://akamerlander.vercel.app/"><img src="./docs/badges/vercel.svg" alt="Live Demo on Vercel" height="32" /></a>
+  <img src="./docs/badges/astro.svg" alt="Astro 7.5" height="32" />
+  <img src="./docs/badges/typescript.svg" alt="TypeScript Strict" height="32" />
+  <img src="./docs/badges/bun.svg" alt="Bun 1.4" height="32" />
+  <img src="./docs/badges/vias.svg" alt="203 vías" height="32" />
+  <img src="./docs/badges/webp.svg" alt="175 WebP locales" height="32" />
 </p>
 
 Rediseño completo en **Astro 7** con estética **Neo-Brutalista suiza-alpina** de [akamerlander.xyz](https://www.akamerlander.xyz/), conservando toda la información, croquis, galerías, créditos y avisos de regulación 2026 del **Cabeçó d'Or (Busot, Alicante)** en una interfaz rápida, filtrable y legible a pie de vía.

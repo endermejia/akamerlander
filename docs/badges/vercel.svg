@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="31" viewBox="0 0 160 31" role="img" aria-label="LIVE DEMO: VERCEL">
+  <rect x="3" y="3" width="157" height="28" fill="#0D0D0D"/>
+  <rect x="1" y="1" width="90" height="26" fill="#0D0D0D"/>
+  <rect x="90" y="1" width="66" height="26" fill="#FFE600"/>
+  <line x1="90" y1="1" x2="90" y2="27" stroke="#0D0D0D" stroke-width="2"/>
+  <rect x="1" y="1" width="155" height="26" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+  <text x="45.0" y="19" text-anchor="middle" fill="#FFE600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">LIVE DEMO</text>
+  <text x="123.5" y="19" text-anchor="middle" fill="#0D0D0D" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">VERCEL</text>
+</svg>

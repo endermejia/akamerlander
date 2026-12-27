@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="97" height="31" viewBox="0 0 97 31" role="img" aria-label="VÍAS: 203">
+  <rect x="3" y="3" width="94" height="28" fill="#0D0D0D"/>
+  <rect x="1" y="1" width="51" height="26" fill="#0D0D0D"/>
+  <rect x="51" y="1" width="42" height="26" fill="#00E054"/>
+  <line x1="51" y1="1" x2="51" y2="27" stroke="#0D0D0D" stroke-width="2"/>
+  <rect x="1" y="1" width="92" height="26" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+  <text x="25.5" y="19" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">VÍAS</text>
+  <text x="72.5" y="19" text-anchor="middle" fill="#0D0D0D" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">203</text>
+</svg>

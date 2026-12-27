@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="31" viewBox="0 0 168 31" role="img" aria-label="TYPESCRIPT: STRICT">
+  <rect x="3" y="3" width="165" height="28" fill="#0D0D0D"/>
+  <rect x="1" y="1" width="98" height="26" fill="#0D0D0D"/>
+  <rect x="98" y="1" width="66" height="26" fill="#0047FF"/>
+  <line x1="98" y1="1" x2="98" y2="27" stroke="#0D0D0D" stroke-width="2"/>
+  <rect x="1" y="1" width="163" height="26" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+  <text x="49.0" y="19" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">TYPESCRIPT</text>
+  <text x="131.5" y="19" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="0.8">STRICT</text>
+</svg>
