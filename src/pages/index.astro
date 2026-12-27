@@ -70,24 +70,44 @@ const cragTags: Record<string, string[]> = {
           <span class="section-kicker">ELIGE TU PARED EN SEGUNDOS</span>
           <h2 class="section-title">Sectores del Cabeçó d'Or</h2>
         </div>
-        <div class="view-toggle" role="group" aria-label="Cambiar vista">
-          <button type="button" class="btn btn-sm is-active" data-view-btn="cards" aria-pressed="true">
-            Tarjetas
-          </button>
-          <button type="button" class="btn btn-sm" data-view-btn="table" aria-pressed="false">
-            Tabla comparativa
-          </button>
+
+        <div class="view-switcher-wrap" role="group" aria-label="Modo de visualización">
+          <span class="control-label">VISTA</span>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn is-active" data-view-btn="cards" aria-pressed="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <rect x="1" y="1" width="5" height="5" fill="currentColor" />
+                <rect x="8" y="1" width="5" height="5" fill="currentColor" />
+                <rect x="1" y="8" width="5" height="5" fill="currentColor" />
+                <rect x="8" y="8" width="5" height="5" fill="currentColor" />
+              </svg>
+              <span>Tarjetas</span>
+            </button>
+            <button type="button" class="seg-btn" data-view-btn="table" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <rect x="1" y="1.5" width="12" height="2" fill="currentColor" />
+                <rect x="1" y="6" width="12" height="2" fill="currentColor" />
+                <rect x="1" y="10.5" width="12" height="2" fill="currentColor" />
+              </svg>
+              <span>Tabla</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="filter-bar mb-3" role="group" aria-label="Filtrar sectores por condiciones">
-        <button type="button" class="btn btn-sm is-active" data-crag-filter="all">Todos (5)</button>
-        <button type="button" class="btn btn-sm" data-crag-filter="open">✓ Solo abiertos</button>
-        <button type="button" class="btn btn-sm" data-crag-filter="multipitch">↗ Multipitch</button>
-        <button type="button" class="btn btn-sm" data-crag-filter="sombra-manana">☁ Sombra mañana</button>
-        <button type="button" class="btn btn-sm" data-crag-filter="sol-tarde">☀ Sol tarde</button>
-        <button type="button" class="btn btn-sm" data-crag-filter="refugio-viento">⛨ Refugio viento</button>
-        <span class="badge badge-dark filter-count" id="crag-filter-count">5 / 5 ZONAS</span>
+      <div class="filter-toolbar mb-3" role="group" aria-label="Filtrar sectores por condiciones">
+        <span class="control-label filter-prefix">FILTRAR:</span>
+        <div class="filter-chips">
+          <button type="button" class="filter-chip is-active" data-crag-filter="all" aria-pressed="true">Todos</button>
+          <button type="button" class="filter-chip" data-crag-filter="open" aria-pressed="false">Abiertos</button>
+          <button type="button" class="filter-chip" data-crag-filter="multipitch" aria-pressed="false">Multipitch</button>
+          <button type="button" class="filter-chip" data-crag-filter="sombra-manana" aria-pressed="false">Sombra mañana</button>
+          <button type="button" class="filter-chip" data-crag-filter="refugio-viento" aria-pressed="false">Refugio viento</button>
+        </div>
+        <div class="filter-status">
+          <span id="crag-filter-count">5 sectores</span>
+          <button type="button" class="filter-clear" id="crag-filter-clear" hidden>Limpiar</button>
+        </div>
       </div>
 
       <!-- VISTA TARJETAS -->
@@ -141,9 +161,9 @@ const cragTags: Record<string, string[]> = {
                   ))}
                 </div>
 
-                <details class="b-disclosure card-more">
-                  <summary>Más info, clima y fotos ({crag.galleryImages.length})</summary>
-                  <div class="b-disclosure-body">
+                <details class="card-more">
+                  <summary>Detalles, clima y fotos ({crag.galleryImages.length})</summary>
+                  <div class="card-more-body">
                     <div class="prose-stack">
                       {crag.summary.map((p) => <p>{p}</p>)}
                       <p><strong>Viento:</strong> {crag.windNotes}</p>
@@ -330,23 +350,116 @@ const cragTags: Record<string, string[]> = {
     padding-bottom: 0.75rem;
     border-bottom: 3px solid var(--ink);
   }
-  .view-toggle {
-    display: flex;
-    gap: 0.35rem;
+  .control-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .view-toggle button.is-active,
-  .filter-bar button.is-active {
+  .view-switcher-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .segmented-control {
+    display: inline-flex;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-btn + .seg-btn {
+    border-left: 2px solid var(--ink);
+  }
+  .seg-btn:hover:not(.is-active) {
+    background: var(--surface-alt);
+  }
+  .seg-btn.is-active {
     background: var(--ink);
-    color: var(--yellow);
+    color: #fff;
   }
-  .filter-bar {
+
+  .filter-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem 0.85rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--surface);
+    border: 2px solid var(--ink);
   }
-  .filter-count {
+  .filter-prefix {
+    color: var(--ink);
+  }
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    flex: 1 1 auto;
+  }
+  .filter-chip {
+    appearance: none;
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid transparent;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-chip:hover {
+    color: var(--ink);
+    background: var(--surface-alt);
+  }
+  .filter-chip.is-active {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  .filter-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
     margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .filter-clear {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .filter-clear:hover {
+    color: var(--orange);
   }
 
   .crag-cards-grid {
@@ -355,12 +468,18 @@ const cragTags: Record<string, string[]> = {
     gap: 1.25rem;
     align-items: start;
   }
+  .crag-cards-grid[hidden] {
+    display: none;
+  }
   .crag-card {
     background: var(--surface);
     border: 3px solid var(--ink);
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
+  }
+  .crag-card[hidden] {
+    display: none;
   }
   .card-thumb {
     position: relative;
@@ -429,8 +548,42 @@ const cragTags: Record<string, string[]> = {
     gap: 0.45rem;
   }
   .card-more {
-    box-shadow: none;
-    border-width: 2px;
+    margin-top: 0.15rem;
+    border-top: 2px dashed rgba(13, 13, 13, 0.32);
+    background: transparent;
+  }
+  .card-more > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0 0.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .card-more > summary::before {
+    content: '▸';
+    display: inline-block;
+    font-size: 0.85rem;
+    transition: transform 0.15s ease;
+  }
+  .card-more[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  .card-more > summary:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .card-more-body {
+    padding-top: 0.75rem;
   }
   .status-note {
     font-family: var(--font-mono);
@@ -512,8 +665,12 @@ const cragTags: Record<string, string[]> = {
     .home-hero-grid {
       grid-template-columns: 1fr;
     }
-    .filter-count {
+    .filter-status {
       margin-inline-start: 0;
+      width: 100%;
+      justify-content: space-between;
+      padding-top: 0.35rem;
+      border-top: 1px dashed rgba(13, 13, 13, 0.25);
     }
   }
 </style>
@@ -524,6 +681,7 @@ const cragTags: Record<string, string[]> = {
   const viewTable = document.getElementById('view-table');
   const filterBtns = Array.from(document.querySelectorAll('[data-crag-filter]')) as HTMLButtonElement[];
   const countEl = document.getElementById('crag-filter-count');
+  const clearBtn = document.getElementById('crag-filter-clear') as HTMLButtonElement | null;
 
   viewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -557,13 +715,25 @@ const cragTags: Record<string, string[]> = {
       el.hidden = !(tag === 'all' || tags.includes(tag));
     });
 
-    if (countEl) countEl.textContent = `${shown} / ${items.length} ZONAS`;
+    filterBtns.forEach((b) => {
+      const active = (b.dataset.cragFilter ?? 'all') === tag;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+
+    if (countEl) {
+      countEl.textContent = tag === 'all' ? `${items.length} sectores` : `${shown} de ${items.length} sectores`;
+    }
+    if (clearBtn) {
+      clearBtn.hidden = tag === 'all';
+    }
   };
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
       applyFilter(btn.dataset.cragFilter ?? 'all');
     });
   });
+
+  clearBtn?.addEventListener('click', () => applyFilter('all'));
 </script>
