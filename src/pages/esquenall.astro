@@ -1,0 +1,96 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CragHero from '../components/CragHero.astro';
+import SectorScrollspy from '../components/SectorScrollspy.astro';
+import RouteTable from '../components/RouteTable.astro';
+import TopoGrid from '../components/TopoGrid.astro';
+import {
+  ESQUENALL_ACCESS,
+  ESQUENALL_ACCESS_IMAGES,
+  ESQUENALL_HERO,
+  ESQUENALL_HISTORY,
+  ESQUENALL_NAV,
+  ESQUENALL_ROUTES,
+  ESQUENALL_TOPOS,
+} from '../data/esquenall';
+---
+
+<Layout
+  title="Esquenall de l'Home"
+  description="Guía de escalada deportiva en Esquenall de l'Home (Cabeçó d'Or, Alicante): 22 vías de 6a+ a 8a, aproximación, orientación Oeste y croquis."
+>
+  <CragHero
+    index="ZONA 05 // CABEÇÓ D'OR"
+    title="Esquenall de l'Home"
+    subtitle="Rincón agradable para los días de invierno por su orientación Oeste a 710 m de altitud. 22 líneas de 6a+ a 8a."
+    status="open"
+    statusLabel="ABIERTO"
+    image={ESQUENALL_HERO}
+    modality="deportiva"
+    telemetry={[
+      { label: 'Altitud', value: '710 m' },
+      { label: 'Aproximación', value: '45′' },
+      { label: 'Orientación', value: 'W' },
+      { label: 'Sol', value: 'A partir de las 14h' },
+      { label: 'Vías', value: '22 (6a+ – 8a)' },
+    ]}
+  />
+
+  <SectorScrollspy items={ESQUENALL_NAV} />
+
+  <section class="page-section" id="acceso-mapas" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · APROXIMACIÓN</span>
+          <h2 class="section-title">Acceso y mapas desde el parking</h2>
+        </div>
+      </div>
+
+      <div class="box mb-3">
+        <div class="prose-stack">
+          {ESQUENALL_ACCESS.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+
+      <TopoGrid images={ESQUENALL_ACCESS_IMAGES} group="esq-access" columns={3} />
+    </div>
+  </section>
+
+  <section class="page-section" id="historia" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · HISTORIA</span>
+          <h2 class="section-title">Esquenall de l'Home</h2>
+        </div>
+      </div>
+      <div class="box-yellow">
+        <div class="prose-stack">
+          {ESQUENALL_HISTORY.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="croquis-vias" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · CROQUIS &amp; VÍAS</span>
+          <h2 class="section-title">Listado completo (1–21)</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={ESQUENALL_TOPOS} group="esq-topos" columns={2} />
+      </div>
+
+      <RouteTable
+        tableId="esquenall"
+        title="Esquenall de l'Home (1–10*, 11–21)"
+        routes={ESQUENALL_ROUTES}
+      />
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,111 @@
+---
+import { SITE } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="hazard-bar" aria-hidden="true"></div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">{SITE.brand}</div>
+      <p>
+        Guía de escalada deportiva y multipitch en el Cabeçó d'Or (Busot, Alicante).
+        Información recopilada de las aperturas y croquis de <strong>{SITE.author}</strong> y colaboradores.
+      </p>
+      <a class="btn btn-orange btn-sm mt-2" href={SITE.youtube} target="_blank" rel="noopener noreferrer">
+        Canal YouTube @akamerlander73 ↗
+      </a>
+    </div>
+
+    <nav aria-label="Accesos rápidos de sectores">
+      <h3>Sectores</h3>
+      <ul>
+        <li><a href="/pena-home/deportiva">Peña Home — Deportiva</a></li>
+        <li><a href="/pena-home/multipitch">Peña Home — Multipitch</a></li>
+        <li><a href="/pena-alicante/deportiva">Peña Alicante — Deportiva</a></li>
+        <li><a href="/pena-alicante/multipitch">Peña Alicante — Multipitch</a></li>
+        <li><a href="/sherpa">Sherpa &amp; Sherpita</a></li>
+        <li><a href="/cafe-paraiso">Café Paraíso</a></li>
+        <li><a href="/esquenall">Esquenall de l'Home</a></li>
+        <li><a href="/buscador">Buscador global de vías</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-legal">
+      <h3>Seguridad</h3>
+      <p>
+        La escalada es un deporte potencialmente peligroso que requiere de los conocimientos técnicos precisos antes de realizar cualquier escalada.
+      </p>
+      <p class="mt-1">
+        El autor se exime de toda responsabilidad en cualquier acción que se realice con la información que aquí se ofrece.
+      </p>
+      <p class="footer-meta mt-2">
+        Fuente original: <a href="https://www.akamerlander.xyz/" target="_blank" rel="noopener noreferrer">akamerlander.xyz</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--bg);
+    margin-top: 2rem;
+  }
+  .footer-grid {
+    padding-block: 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 2rem;
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--yellow);
+    margin-bottom: 0.75rem;
+  }
+  .site-footer h3 {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: var(--yellow);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid #333;
+  }
+  .site-footer p {
+    font-size: 0.9rem;
+    color: #dad6cc;
+    line-height: 1.5;
+  }
+  .site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .site-footer ul a {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-decoration: none;
+    color: #dad6cc;
+    border-bottom: 1px solid transparent;
+  }
+  .site-footer ul a:hover {
+    color: var(--yellow);
+    border-bottom-color: var(--yellow);
+  }
+  .footer-meta {
+    font-family: var(--font-mono);
+    font-size: 0.76rem !important;
+    color: #aaa598 !important;
+  }
+  .footer-meta a {
+    color: var(--yellow);
+  }
+  @media (max-width: 820px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

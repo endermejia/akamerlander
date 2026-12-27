@@ -1,0 +1,217 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CragHero from '../../components/CragHero.astro';
+import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import MultipitchCard from '../../components/MultipitchCard.astro';
+import TopoGrid from '../../components/TopoGrid.astro';
+import { gradeTone } from '../../data/helpers';
+import {
+  MULTI_INTRO_NOTES,
+  MULTI_OVERVIEW_IMAGES,
+  PARED_DERECHA_MULTI,
+  PARED_DER_MULTI_OVERVIEW,
+  PARED_IZQUIERDA_MULTI,
+  PARED_IZQ_MULTI_OVERVIEW,
+  PENA_HOME_MULTI_HERO,
+  PENA_HOME_MULTI_NAV,
+  RAPEL_IMAGES,
+  RAPEL_TEXT,
+} from '../../data/pena-home-multipitch';
+---
+
+<Layout
+  title="Penya de l'Home — Multipitch"
+  description="Vías de varios largos (multipitch) en la Penya de l'Home abiertas por Alex Kammerlander: croquis, grados, largos, material y línea de rápel."
+>
+  <CragHero
+    index="ZONA 01 // CABEÇÓ D'OR"
+    title="Penya de l'Home · Multipitch"
+    subtitle="Vías de varios largos hasta cumbre equipadas con parabolt para cuerda simple. Incluye índice de salto directo a cada vía y línea de rápel."
+    status="open"
+    statusLabel="ABIERTO"
+    image={PENA_HOME_MULTI_HERO}
+    modality="multipitch"
+    switchTabs={{
+      sportHref: '/pena-home/deportiva',
+      multiHref: '/pena-home/multipitch',
+    }}
+    telemetry={[
+      { label: 'Altitud', value: '950 m' },
+      { label: 'Aproximación', value: '1h10′ · 3 km' },
+      { label: 'Pared Izq.', value: '6 vías (110–120m)' },
+      { label: 'Pared Der.', value: '13 vías (100–110m)' },
+      { label: 'Cuerda', value: 'Simple + Guindola' },
+    ]}
+  />
+
+  <SectorScrollspy
+    items={PENA_HOME_MULTI_NAV}
+    switchLabel="Ver Deportiva"
+    switchHref="/pena-home/deportiva"
+  />
+
+  <section class="page-section" id="info-multi" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · INFO GENERAL &amp; SALTO RÁPIDO</span>
+          <h2 class="section-title">Material, descuelgues e índice de vías</h2>
+        </div>
+      </div>
+
+      <div class="box mb-3">
+        <ul class="notes-list">
+          {MULTI_INTRO_NOTES.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+
+      <div class="jump-panel mb-3">
+        <div class="jump-col">
+          <h3>Pared Izquierda (6 vías)</h3>
+          <div class="chip-grid">
+            {PARED_IZQUIERDA_MULTI.map((r) => (
+              <a class="route-chip" href={`#${r.id}`}>
+                <span class="chip-num">{r.num}</span>
+                <span class="chip-name">{r.name}</span>
+                <span class={`grade-badge grade-${gradeTone(r.maxGrade)}`}>{r.maxGrade}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="jump-col">
+          <h3>Pared Derecha (13 vías)</h3>
+          <div class="chip-grid">
+            {PARED_DERECHA_MULTI.map((r) => (
+              <a class="route-chip" href={`#${r.id}`}>
+                <span class="chip-num">{r.num}</span>
+                <span class="chip-name">{r.name}</span>
+                <span class={`grade-badge grade-${gradeTone(r.maxGrade)}`}>{r.maxGrade}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <TopoGrid images={MULTI_OVERVIEW_IMAGES} group="ph-multi-overview" columns={3} />
+    </div>
+  </section>
+
+  <section class="page-section" id="pared-izquierda" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · PARED IZQUIERDA</span>
+          <h2 class="section-title">Pared Izquierda (6 vías)</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={[PARED_IZQ_MULTI_OVERVIEW]} group="ph-multi-izq-overview" columns={2} />
+      </div>
+
+      <div class="mp-stack">
+        {PARED_IZQUIERDA_MULTI.map((route) => (
+          <MultipitchCard route={route} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="pared-derecha" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · PARED DERECHA</span>
+          <h2 class="section-title">Pared Derecha (13 vías)</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={[PARED_DER_MULTI_OVERVIEW]} group="ph-multi-der-overview" columns={2} />
+      </div>
+
+      <div class="mp-stack">
+        {PARED_DERECHA_MULTI.map((route) => (
+          <MultipitchCard route={route} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="rapel" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">04 · DESCENSO</span>
+          <h2 class="section-title">Línea de rápel y descenso</h2>
+        </div>
+      </div>
+
+      <div class="box-yellow mb-3">
+        {RAPEL_TEXT.map((p) => <p>{p}</p>)}
+      </div>
+
+      <TopoGrid images={RAPEL_IMAGES} group="ph-multi-rapel" columns={2} />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .jump-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: var(--dark-bg);
+    color: var(--bg);
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .jump-col h3 {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--yellow);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid #333;
+  }
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .route-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.55rem;
+    background: #1d1d1d;
+    border: 2px solid #f4f1ea;
+    text-decoration: none;
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .route-chip:hover {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: var(--yellow);
+  }
+  .chip-num {
+    color: var(--yellow);
+  }
+  .route-chip:hover .chip-num {
+    color: var(--ink);
+  }
+  .mp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  @media (max-width: 860px) {
+    .jump-panel {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

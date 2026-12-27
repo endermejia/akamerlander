@@ -1,0 +1,243 @@
+---
+---
+
+<dialog id="topo-lightbox" class="lb-dialog" closedby="any" aria-labelledby="lightbox-title">
+  <div class="lb-shell">
+    <header class="lb-bar">
+      <div class="lb-title-wrap">
+        <span class="badge badge-dark" id="lb-counter">1 / 1</span>
+        <h1 id="lightbox-title" class="lb-title">Visor de croquis</h1>
+      </div>
+      <div class="lb-actions">
+        <button type="button" class="btn btn-sm" id="lb-zoom" aria-pressed="false">
+          ZOOM 2X
+        </button>
+        <button type="button" class="btn btn-sm" id="lb-prev" aria-label="Imagen anterior">
+          ← ANT.
+        </button>
+        <button type="button" class="btn btn-sm" id="lb-next" aria-label="Imagen siguiente">
+          SIG. →
+        </button>
+        <button type="button" class="btn btn-sm btn-orange" id="lb-close" autofocus aria-label="Cerrar visor">
+          ✕ CERRAR
+        </button>
+      </div>
+    </header>
+
+    <div class="lb-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="" />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .lb-dialog {
+    inset: 0;
+    width: min(96dvw, 1380px);
+    height: min(94dvh, 960px);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 4px solid var(--ink);
+    background: var(--dark-bg);
+    color: var(--bg);
+    box-shadow: 10px 10px 0 var(--yellow);
+    overflow: hidden;
+  }
+
+  .lb-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lb-dialog::backdrop {
+    background: rgba(13, 13, 13, 0.88);
+  }
+
+  .lb-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--ink);
+    border-bottom: 3px solid var(--yellow);
+    flex-shrink: 0;
+  }
+
+  .lb-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+
+  .lb-title {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--bg);
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  #lb-zoom[aria-pressed='true'] {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .lb-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem;
+    background: #0b0b0b;
+  }
+
+  .lb-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: zoom-in;
+    border: 2px solid #2b2b2b;
+  }
+
+  .lb-stage.is-zoomed {
+    display: block;
+    text-align: center;
+  }
+
+  .lb-stage.is-zoomed img {
+    max-width: none;
+    max-height: none;
+    width: 190%;
+    min-width: 1200px;
+    height: auto;
+    cursor: zoom-out;
+    margin-inline: auto;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('topo-lightbox') as HTMLDialogElement | null;
+  const imgEl = document.getElementById('lb-img') as HTMLImageElement | null;
+  const titleEl = document.getElementById('lightbox-title');
+  const counterEl = document.getElementById('lb-counter');
+  const stageEl = document.getElementById('lb-stage');
+  const zoomBtn = document.getElementById('lb-zoom') as HTMLButtonElement | null;
+  const prevBtn = document.getElementById('lb-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('lb-next') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('lb-close') as HTMLButtonElement | null;
+
+  if (dialog && imgEl && titleEl && counterEl && stageEl && zoomBtn && prevBtn && nextBtn && closeBtn) {
+    interface Slide { src: string; alt: string; caption: string; }
+    let slides: Slide[] = [];
+    let current = 0;
+    let zoomed = false;
+
+    const setZoom = (next: boolean) => {
+      zoomed = next;
+      stageEl.classList.toggle('is-zoomed', zoomed);
+      zoomBtn.setAttribute('aria-pressed', String(zoomed));
+      zoomBtn.textContent = zoomed ? 'ZOOM 1X' : 'ZOOM 2X';
+      if (zoomed) {
+        stageEl.scrollTo({ top: 0, left: 0 });
+      }
+    };
+
+    const render = () => {
+      const s = slides[current];
+      if (!s) return;
+      imgEl.src = s.src;
+      imgEl.alt = s.alt;
+      titleEl.textContent = s.caption || s.alt || 'Visor de croquis';
+      counterEl.textContent = `${current + 1} / ${slides.length}`;
+      prevBtn.disabled = slides.length <= 1;
+      nextBtn.disabled = slides.length <= 1;
+      setZoom(false);
+    };
+
+    const openGroup = (group: string, index: number) => {
+      const triggers = Array.from(
+        document.querySelectorAll(`[data-lightbox-open][data-group="${CSS.escape(group)}"]`),
+      ) as HTMLElement[];
+      slides = triggers.map((t) => ({
+        src: t.dataset.src ?? '',
+        alt: t.dataset.alt ?? '',
+        caption: t.dataset.caption ?? '',
+      }));
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      render();
+      if (!dialog.open) dialog.showModal();
+    };
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as Element | null)?.closest?.('[data-lightbox-open]') as HTMLElement | null;
+      if (!trigger) return;
+      openGroup(trigger.dataset.group ?? 'default', Number(trigger.dataset.index ?? 0));
+    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    prevBtn.addEventListener('click', () => {
+      if (slides.length <= 1) return;
+      current = (current - 1 + slides.length) % slides.length;
+      render();
+    });
+    nextBtn.addEventListener('click', () => {
+      if (slides.length <= 1) return;
+      current = (current + 1) % slides.length;
+      render();
+    });
+    zoomBtn.addEventListener('click', () => setZoom(!zoomed));
+    imgEl.addEventListener('click', () => setZoom(!zoomed));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      else if (e.key === 'ArrowRight') nextBtn.click();
+      else if (e.key.toLowerCase() === 'z') setZoom(!zoomed);
+    });
+
+    dialog.addEventListener('close', () => {
+      setZoom(false);
+      dialog.returnValue = '';
+    });
+
+    // Safari fallback for closedby="any" (Modern Web Guidance)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+      });
+    }
+  }
+</script>

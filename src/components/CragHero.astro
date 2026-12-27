@@ -1,0 +1,223 @@
+---
+import type { ImageItem, Status2026 } from '../data/types';
+import { imageSize, imageSrc } from '../data/helpers';
+
+interface TelemetryItem {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  index: string;
+  title: string;
+  subtitle?: string;
+  status: Status2026;
+  statusLabel: string;
+  image: ImageItem;
+  telemetry: TelemetryItem[];
+  modality?: 'deportiva' | 'multipitch';
+  switchTabs?: {
+    sportHref: string;
+    multiHref: string;
+  };
+}
+
+const {
+  index,
+  title,
+  subtitle,
+  status,
+  statusLabel,
+  image,
+  telemetry,
+  modality,
+  switchTabs,
+} = Astro.props;
+
+const dims = imageSize(image.id);
+const statusClass =
+  status === 'open' ? 'badge-open' : status === 'restricted' ? 'badge-restricted' : 'badge-partial';
+---
+
+<section class="crag-hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-tags">
+        <span class="badge badge-dark">{index}</span>
+        <span class={`badge ${statusClass}`}>● {statusLabel}</span>
+        {modality && (
+          <span class={`badge ${modality === 'multipitch' ? 'badge-blue' : 'badge-partial'}`}>
+            {modality === 'multipitch' ? 'MULTIPITCH' : 'DEPORTIVA'}
+          </span>
+        )}
+      </div>
+
+      <h1>{title}</h1>
+      {subtitle && <p class="hero-sub">{subtitle}</p>}
+
+      {switchTabs && (
+        <div class="mode-switch" role="group" aria-label="Cambiar modalidad">
+          <a
+            href={switchTabs.sportHref}
+            class={modality === 'deportiva' ? 'is-active sport' : ''}
+            aria-current={modality === 'deportiva' ? 'page' : undefined}
+          >
+            DEPORTIVA
+          </a>
+          <a
+            href={switchTabs.multiHref}
+            class={modality === 'multipitch' ? 'is-active multi' : ''}
+            aria-current={modality === 'multipitch' ? 'page' : undefined}
+          >
+            MULTIPITCH
+          </a>
+        </div>
+      )}
+    </div>
+
+    <figure class="hero-media">
+      <img
+        src={imageSrc(image.id)}
+        alt={image.alt}
+        width={dims.width}
+        height={dims.height}
+        fetchpriority="high"
+        decoding="async"
+      />
+      {image.caption && <figcaption>{image.caption}</figcaption>}
+    </figure>
+  </div>
+
+  <div class="telemetry-bar">
+    <div class="container telemetry-grid">
+      {telemetry.map((t) => (
+        <div class="telemetry-cell">
+          <span class="t-label">{t.label}</span>
+          <span class="t-value">{t.value}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .crag-hero {
+    background: var(--bg);
+    border-bottom: 3px solid var(--ink);
+    padding-top: 2rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding-bottom: 2rem;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.1rem, 5vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+  .hero-sub {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 58ch;
+  }
+  .mode-switch {
+    display: inline-flex;
+    margin-top: 1.25rem;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    background: var(--surface);
+  }
+  .mode-switch a {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .mode-switch a + a {
+    border-left: 3px solid var(--ink);
+  }
+  .mode-switch a.is-active.sport {
+    background: var(--yellow);
+  }
+  .mode-switch a.is-active.multi {
+    background: var(--blue);
+    color: #fff;
+  }
+  .hero-media {
+    margin: 0;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .hero-media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .hero-media figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.45rem 0.75rem;
+    color: var(--yellow);
+    background: var(--ink);
+    border-top: 2px solid #2b2b2b;
+  }
+  .telemetry-bar {
+    background: var(--ink);
+    color: var(--bg);
+    border-top: 3px solid var(--ink);
+  }
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .telemetry-cell {
+    padding: 0.75rem 1rem;
+    border-right: 2px solid #2e2e2e;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .telemetry-cell:first-child {
+    padding-left: 0;
+  }
+  .t-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .t-value {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .telemetry-cell {
+      padding: 0.65rem 0.5rem;
+      border-right: none;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    .telemetry-cell:first-child {
+      padding-left: 0.5rem;
+    }
+  }
+</style>

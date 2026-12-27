@@ -1,0 +1,371 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ALL_ROUTES, TOTAL_ROUTES_COUNT } from '../data/search-index';
+import { gradeTone } from '../data/helpers';
+
+const crags = Array.from(new Set(ALL_ROUTES.map((r) => r.crag)));
+---
+
+<Layout
+  title="Buscador global de vías"
+  description={`Busca y filtra al instante entre las ${TOTAL_ROUTES_COUNT} vías deportivas y multipitch de todo el Cabeçó d'Or (Alicante).`}
+>
+  <section class="search-hero">
+    <div class="container">
+      <div class="hero-tags">
+        <span class="badge badge-dark">ÍNDICE GLOBAL</span>
+        <span class="badge badge-open">{TOTAL_ROUTES_COUNT} REGISTROS</span>
+      </div>
+      <h1>BUSCADOR DE VÍAS</h1>
+      <p class="search-sub">
+        Filtra por sector, modalidad, rango de grado o estado de apertura 2026. Pulsa en cualquier vía para saltar directamente a su croquis y ficha.
+      </p>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container">
+      <div class="search-panel">
+        <div class="search-row">
+          <label class="field field-grow">
+            <span>Buscar por nombre o nota</span>
+            <input
+              id="global-q"
+              type="search"
+              placeholder="Motörhead, Coronavirus, 7b+..."
+              autocomplete="off"
+            />
+          </label>
+
+          <label class="field">
+            <span>Zona</span>
+            <select id="global-crag">
+              <option value="all">Todas las zonas</option>
+              {crags.map((c) => (
+                <option value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Modalidad</span>
+            <select id="global-mod">
+              <option value="all">Todas</option>
+              <option value="deportiva">Deportiva</option>
+              <option value="multipitch">Multipitch</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Grado</span>
+            <select id="global-grade">
+              <option value="all">Todos</option>
+              <option value="V-6c+">V – 6c+</option>
+              <option value="7a-7b+">7a – 7b+</option>
+              <option value="7c-7c+">7c – 7c+</option>
+              <option value="8a+">8a+</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="search-row-bottom">
+          <label class="check-field">
+            <input type="checkbox" id="global-open-only" />
+            <span>Solo sectores abiertos en mayo 2026</span>
+          </label>
+          <div class="search-actions">
+            <span class="badge badge-dark" id="global-count">{TOTAL_ROUTES_COUNT} / {TOTAL_ROUTES_COUNT}</span>
+            <button type="button" class="btn btn-sm" id="global-reset">Limpiar filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-wrap mt-3" tabindex="0" role="region" aria-label="Resultados de búsqueda de vías">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Zona / Subsector</th>
+              <th scope="col">#</th>
+              <th scope="col">Vía</th>
+              <th scope="col">Grado</th>
+              <th scope="col">Mod.</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Long. / Cintas</th>
+              <th scope="col">Ir</th>
+            </tr>
+          </thead>
+          <tbody id="global-tbody">
+            {ALL_ROUTES.map((r) => {
+              const tone = gradeTone(r.grade);
+              const hay = `${r.name} ${r.num} ${r.grade} ${r.crag} ${r.subsector} ${r.modality} ${r.notes ?? ''}`.toLowerCase();
+              const target = `${r.url}#${r.anchor}`;
+              return (
+                <tr
+                  data-g-row
+                  data-search={hay}
+                  data-crag={r.crag}
+                  data-mod={r.modality}
+                  data-grade={r.gradeBucket}
+                  data-status={r.status2026}
+                >
+                  <td>
+                    <div class="r-crag">{r.crag}</div>
+                    <div class="r-sub">{r.subsector}</div>
+                  </td>
+                  <td class="mono">{r.num}</td>
+                  <td>
+                    <span class="r-name">{r.name}</span>
+                    {r.byAlex && <span class="ak-tag">AK</span>}
+                    {r.notes && <div class="r-notes">{r.notes}</div>}
+                  </td>
+                  <td>
+                    <span class={`grade-badge grade-${tone}`}>{r.grade}</span>
+                  </td>
+                  <td>
+                    <span class={`badge ${r.modality === 'multipitch' ? 'badge-blue' : 'badge-partial'}`}>
+                      {r.modality === 'multipitch' ? 'MUL' : 'DEP'}
+                    </span>
+                  </td>
+                  <td>
+                    <span class={`badge ${r.status2026 === 'open' ? 'badge-open' : 'badge-restricted'}`}>
+                      {r.status2026 === 'open' ? 'ABIERTO' : 'RESTR.'}
+                    </span>
+                  </td>
+                  <td class="mono">
+                    {[r.length, r.draws ? (r.draws.includes('cinta') ? r.draws : `${r.draws}c`) : '']
+                      .filter(Boolean)
+                      .join(' · ') || '—'}
+                  </td>
+                  <td>
+                    <a class="btn btn-sm btn-primary" href={target}>VER →</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="no-results" id="global-empty" hidden>
+          No se encontraron vías con estos filtros.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .search-hero {
+    padding-block: 2.25rem;
+    border-bottom: 3px solid var(--ink);
+    background: var(--yellow);
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .search-hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+  .search-sub {
+    margin-top: 0.65rem;
+    max-width: 65ch;
+    font-size: 1rem;
+  }
+
+  .search-panel {
+    background: var(--surface);
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    padding: 1.25rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .search-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.8fr) repeat(3, minmax(150px, 1fr));
+    gap: 0.85rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .field span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .field input,
+  .field select {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 0.55rem 0.65rem;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .search-row-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--ink);
+  }
+  .check-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .check-field input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ink);
+  }
+  .search-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .results-wrap {
+    overflow-x: auto;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+  }
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    min-width: 820px;
+  }
+  .results-table th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 0.65rem 0.7rem;
+    background: var(--ink);
+    color: var(--yellow);
+    border-bottom: 3px solid var(--ink);
+  }
+  .results-table td {
+    padding: 0.6rem 0.7rem;
+    border-bottom: 2px solid var(--ink);
+    vertical-align: middle;
+  }
+  .results-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .results-table tbody tr:nth-child(even) {
+    background: #faf8f3;
+  }
+  .results-table tbody tr:hover {
+    background: #fff9cc;
+  }
+  .r-crag {
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+  .r-sub {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .r-name {
+    font-weight: 700;
+  }
+  .r-notes {
+    font-size: 0.76rem;
+    color: var(--muted);
+    max-width: 34ch;
+    margin-top: 0.15rem;
+  }
+  .ak-tag {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 0.08rem 0.3rem;
+    background: var(--green);
+    border: 1.5px solid var(--ink);
+    margin-left: 0.35rem;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .no-results {
+    padding: 2rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .search-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const qEl = document.getElementById('global-q') as HTMLInputElement | null;
+  const cragEl = document.getElementById('global-crag') as HTMLSelectElement | null;
+  const modEl = document.getElementById('global-mod') as HTMLSelectElement | null;
+  const gradeEl = document.getElementById('global-grade') as HTMLSelectElement | null;
+  const openOnlyEl = document.getElementById('global-open-only') as HTMLInputElement | null;
+  const countEl = document.getElementById('global-count');
+  const emptyEl = document.getElementById('global-empty') as HTMLElement | null;
+  const resetBtn = document.getElementById('global-reset');
+  const rows = Array.from(document.querySelectorAll('[data-g-row]')) as HTMLTableRowElement[];
+
+  const normText = (s: string) =>
+    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const apply = () => {
+    const q = normText((qEl?.value ?? '').trim());
+    const crag = cragEl?.value ?? 'all';
+    const mod = modEl?.value ?? 'all';
+    const grade = gradeEl?.value ?? 'all';
+    const openOnly = Boolean(openOnlyEl?.checked);
+
+    let shown = 0;
+    rows.forEach((row) => {
+      const okQ = !q || normText(row.dataset.search ?? '').includes(q);
+      const okC = crag === 'all' || row.dataset.crag === crag;
+      const okM = mod === 'all' || row.dataset.mod === mod;
+      const okG = grade === 'all' || row.dataset.grade === grade;
+      const okS = !openOnly || row.dataset.status === 'open';
+      const visible = okQ && okC && okM && okG && okS;
+      row.hidden = !visible;
+      if (visible) shown++;
+    });
+
+    if (countEl) countEl.textContent = `${shown} / ${rows.length}`;
+    if (emptyEl) emptyEl.hidden = shown !== 0;
+  };
+
+  qEl?.addEventListener('input', apply);
+  cragEl?.addEventListener('change', apply);
+  modEl?.addEventListener('change', apply);
+  gradeEl?.addEventListener('change', apply);
+  openOnlyEl?.addEventListener('change', apply);
+  resetBtn?.addEventListener('click', () => {
+    if (qEl) qEl.value = '';
+    if (cragEl) cragEl.value = 'all';
+    if (modEl) modEl.value = 'all';
+    if (gradeEl) gradeEl.value = 'all';
+    if (openOnlyEl) openOnlyEl.checked = false;
+    apply();
+  });
+</script>

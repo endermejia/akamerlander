@@ -1,0 +1,123 @@
+---
+import type { ScrollspyItem } from '../data/types';
+
+interface Props {
+  items: ScrollspyItem[];
+  switchLabel?: string;
+  switchHref?: string;
+}
+
+const { items, switchLabel, switchHref } = Astro.props;
+---
+
+<nav class="sector-spy" aria-label="Secciones de este sector">
+  <div class="container spy-inner">
+    <div class="sector-spy-links">
+      {items.map((item) => (
+        <a href={`#${item.id}`}>{item.label}</a>
+      ))}
+    </div>
+    {switchHref && switchLabel && (
+      <a class="spy-switch" href={switchHref}>⇄ {switchLabel}</a>
+    )}
+  </div>
+</nav>
+
+<style>
+  .sector-spy {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 90;
+    background: var(--surface);
+    border-bottom: 3px solid var(--ink);
+  }
+  .spy-inner {
+    min-height: var(--spy-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-block: 0.45rem;
+  }
+  .sector-spy-links {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    scroll-target-group: auto;
+    flex-shrink: 0;
+  }
+  .sector-spy-links a {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 0.28rem 0.45rem;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .sector-spy-links a:hover {
+    border-color: var(--ink);
+    background: var(--surface-alt);
+  }
+  .spy-switch {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.32rem 0.65rem;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .spy-switch:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const spyNav = document.querySelector('.sector-spy-links');
+  if (spyNav) {
+    const links = Array.from(spyNav.querySelectorAll('a')) as HTMLAnchorElement[];
+    const supportsNative = CSS.supports('scroll-target-group: auto');
+
+    if (supportsNative) {
+      const syncAria = () => {
+        const current = spyNav.querySelector('a:target-current');
+        links.forEach((a) => {
+          a.setAttribute('aria-current', a === current ? 'true' : 'false');
+        });
+      };
+      syncAria();
+      document.addEventListener('scrollend', syncAria, { passive: true });
+    } else {
+      const targets = links
+        .map((a) => document.querySelector(a.getAttribute('href') || ''))
+        .filter(Boolean) as HTMLElement[];
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.getAttribute('id');
+            links.forEach((a) => {
+              const active = a.getAttribute('href') === `#${id}`;
+              a.classList.toggle('target-current', active);
+              a.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+          });
+        },
+        { rootMargin: '-25% 0px -65% 0px', threshold: 0 },
+      );
+
+      targets.forEach((t) => observer.observe(t));
+    }
+  }
+</script>

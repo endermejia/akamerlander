@@ -1,0 +1,179 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CragHero from '../../components/CragHero.astro';
+import AlertBanner from '../../components/AlertBanner.astro';
+import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import RouteTable from '../../components/RouteTable.astro';
+import TopoGrid from '../../components/TopoGrid.astro';
+import {
+  ACCESS_IMAGES,
+  ACCESS_TEXT,
+  CANAL_ACCESS_TEXT,
+  CANAL_ROUTES,
+  CANAL_TOPO,
+  CONTRAF_ROUTES,
+  CONTRAF_TOPOS,
+  CREDITS_TEXT,
+  DESCUELGUES_IMAGES,
+  DESCUELGUES_TEXT,
+  PENA_ALICANTE_DEPORTIVA_HERO,
+  PENA_ALICANTE_DEPORTIVA_NAV,
+  REPISA_SUPERIOR_IMAGES,
+} from '../../data/pena-alicante-deportiva';
+---
+
+<Layout
+  title="Peña Alicante — Deportiva"
+  description="Escalada deportiva en Peña Alicante (Barranco del Caldero, Cabeçó d'Or): canal interior, repisa superior, contrafuerte y sector Chorreras (54 vías)."
+>
+  <CragHero
+    index="ZONA 02 // BARRANCO DEL CALDERO"
+    title="Peña Alicante"
+    subtitle="Orientación NW con sombra de mañana. 54 vías deportivas entre la canal interior / repisa superior y el sector Chorreras."
+    status="restricted"
+    statusLabel="RESTRINGIDO ENE–JUN 2026"
+    image={PENA_ALICANTE_DEPORTIVA_HERO}
+    modality="deportiva"
+    switchTabs={{
+      sportHref: '/pena-alicante/deportiva',
+      multiHref: '/pena-alicante/multipitch',
+    }}
+    telemetry={[
+      { label: 'Zona', value: 'Barranco del Caldero' },
+      { label: 'Aproximación', value: '20′' },
+      { label: 'Orientación', value: 'NW' },
+      { label: 'Sol verano', value: '15h (sin sol inv.)' },
+      { label: 'Vías', value: '54 (V – 8b+)' },
+    ]}
+  />
+
+  <AlertBanner
+    compact
+    customTitle="RESTRICCIÓN ENERO–JUNIO 2026 · PEÑA ALICANTE"
+    customBody="Temporalmente prohibida la escalada entre enero y junio de 2026 por nidificación del águila perdicera en el barranco del Caldero (Peña Alicante, Torre del Ojal, Cresta de las Jotas y Sherpita)."
+  />
+
+  <SectorScrollspy
+    items={PENA_ALICANTE_DEPORTIVA_NAV}
+    switchLabel="Ver Multipitch"
+    switchHref="/pena-alicante/multipitch"
+  />
+
+  <section class="page-section" id="acceso" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · APROXIMACIÓN &amp; REPISA</span>
+          <h2 class="section-title">Acceso y orientación</h2>
+        </div>
+      </div>
+
+      <div class="box mb-3">
+        <div class="prose-stack">
+          {ACCESS_TEXT.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+
+      <TopoGrid images={ACCESS_IMAGES} group="pa-dep-access" columns={3} />
+
+      <h3 class="sub-gallery-title mt-4 mb-2">Imágenes de la repisa superior</h3>
+      <TopoGrid images={REPISA_SUPERIOR_IMAGES} group="pa-dep-repisa-sup" columns={3} />
+    </div>
+  </section>
+
+  <section class="page-section" id="descuelgues" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · EQUIPAMIENTO</span>
+          <h2 class="section-title">Descuelgues y cuerda</h2>
+        </div>
+        <a class="btn btn-blue btn-sm" href="/pena-alicante/multipitch">Ver vías hasta cumbre (Multipitch) →</a>
+      </div>
+
+      <div class="box mb-3">
+        <ul class="notes-list">
+          {DESCUELGUES_TEXT.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+
+      <TopoGrid images={DESCUELGUES_IMAGES} group="pa-dep-legend" columns={2} />
+    </div>
+  </section>
+
+  <section class="page-section" id="canal-repisa" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · SUBSECTOR</span>
+          <h2 class="section-title">Canal Interior / Repisa Superior (1–29)</h2>
+        </div>
+      </div>
+
+      <div class="box-yellow mb-3">
+        <ul class="notes-list">
+          {CANAL_ACCESS_TEXT.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={[CANAL_TOPO]} group="pa-dep-canal" columns={2} />
+      </div>
+
+      <RouteTable
+        tableId="pa-canal"
+        title="Canal Interior / Repisa (1–29)"
+        routes={CANAL_ROUTES}
+        showAlexLegend
+      />
+    </div>
+  </section>
+
+  <section class="page-section" id="contrafuerte" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">04 · SUBSECTOR</span>
+          <h2 class="section-title">Contrafuerte / Chorreras (30–54)</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={CONTRAF_TOPOS} group="pa-dep-contraf" columns={3} />
+      </div>
+
+      <RouteTable
+        tableId="pa-contraf"
+        title="Contrafuerte y Chorreras (30–54)"
+        routes={CONTRAF_ROUTES}
+      />
+    </div>
+  </section>
+
+  <section class="page-section" id="creditos" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">05 · APERTURISTAS</span>
+          <h2 class="section-title">Créditos de equipamiento</h2>
+        </div>
+      </div>
+      <div class="box-dark">
+        <ul class="notes-list">
+          {CREDITS_TEXT.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .sub-gallery-title {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    background: var(--ink);
+    color: var(--yellow);
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+  }
+</style>

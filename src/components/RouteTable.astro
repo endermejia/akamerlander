@@ -1,0 +1,326 @@
+---
+import type { SportRoute } from '../data/types';
+import { gradeBucket, gradeTone } from '../data/helpers';
+
+interface Props {
+  routes: SportRoute[];
+  tableId: string;
+  title?: string;
+  showAlexLegend?: boolean;
+}
+
+const { routes, tableId, title, showAlexLegend = false } = Astro.props;
+const hasLength = routes.some((r) => r.length || r.lengthR1 || r.lengthR2);
+const hasDraws = routes.some((r) => r.draws || r.drawsR1 || r.drawsR2);
+const hasR1R2 = routes.some((r) => r.gradeR1 || r.gradeR2);
+---
+
+<div class="route-table-wrap" data-route-table={tableId}>
+  <div class="rt-toolbar">
+    <div class="rt-title-group">
+      {title && <h3 class="rt-title">{title}</h3>}
+      <span class="badge badge-dark" data-rt-count>{routes.length} / {routes.length} VÍAS</span>
+      {showAlexLegend && (
+        <span class="badge badge-open">[AK] ABIERTA POR ALEX KAMMERLANDER</span>
+      )}
+    </div>
+
+    <div class="rt-controls">
+      <div class="rt-filters" role="group" aria-label="Filtrar por grado">
+        <button type="button" class="btn btn-sm is-active" data-grade-filter="all">Todas</button>
+        <button type="button" class="btn btn-sm" data-grade-filter="V-6c+">V–6c+</button>
+        <button type="button" class="btn btn-sm" data-grade-filter="7a-7b+">7a–7b+</button>
+        <button type="button" class="btn btn-sm" data-grade-filter="7c-7c+">7c–7c+</button>
+        <button type="button" class="btn btn-sm" data-grade-filter="8a+">8a+</button>
+      </div>
+      <label class="rt-search">
+        <span class="sr-only">Buscar vía</span>
+        <input
+          type="search"
+          placeholder="Buscar vía..."
+          data-rt-search
+          autocomplete="off"
+        />
+      </label>
+    </div>
+  </div>
+
+  <div class="rt-scroll" tabindex="0" role="region" aria-label={title ?? 'Listado de vías'}>
+    <table class="brutal-table">
+      <thead>
+        <tr>
+          <th scope="col" class="col-num">#</th>
+          <th scope="col">Vía</th>
+          <th scope="col" class="col-grade">Grado</th>
+          {hasR1R2 && <th scope="col" class="col-split">Desglose R1 / R2</th>}
+          {hasLength && <th scope="col" class="col-meta">Long.</th>}
+          {hasDraws && <th scope="col" class="col-meta">Cintas</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {routes.map((r) => {
+          const bucket = gradeBucket(r.grade);
+          const tone = gradeTone(r.grade);
+          const searchHaystack = `${r.num} ${r.name} ${r.grade} ${r.gradeR1 ?? ''} ${r.gradeR2 ?? ''} ${r.notes ?? ''} ${r.openers ?? ''}`.toLowerCase();
+          return (
+            <tr
+              data-route-row
+              data-bucket={bucket}
+              data-search={searchHaystack}
+            >
+              <td class="col-num">{r.num}</td>
+              <td class="col-name">
+                <div class="route-name-line">
+                  <span class="route-name">{r.name}</span>
+                  {r.byAlex && (
+                    <span class="ak-tag" title="Abierta por Alex Kammerlander">AK</span>
+                  )}
+                </div>
+                {(r.openers || r.notes) && (
+                  <div class="route-meta-notes">
+                    {r.openers && <span class="route-openers">Apertura: {r.openers}</span>}
+                    {r.notes && <span class="route-note">{r.notes}</span>}
+                  </div>
+                )}
+              </td>
+              <td class="col-grade">
+                <span class={`grade-badge grade-${tone}`}>{r.grade}</span>
+              </td>
+              {hasR1R2 && (
+                <td class="col-split">
+                  {(r.gradeR1 || r.gradeR2) ? (
+                    <div class="split-stack">
+                      {r.gradeR1 && (
+                        <span>
+                          <strong>R1:</strong> {r.gradeR1}
+                          {r.lengthR1 ? ` · ${r.lengthR1}` : ''}
+                          {r.drawsR1 ? ` · ${r.drawsR1}c` : ''}
+                        </span>
+                      )}
+                      {r.gradeR2 && (
+                        <span>
+                          <strong>R2:</strong> {r.gradeR2}
+                          {r.lengthR2 ? ` · ${r.lengthR2}` : ''}
+                          {r.drawsR2 ? ` · ${r.drawsR2}c` : ''}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span class="muted-dash">—</span>
+                  )}
+                </td>
+              )}
+              {hasLength && (
+                <td class="col-meta">
+                  {r.length ?? r.lengthR2 ?? r.lengthR1 ?? '—'}
+                </td>
+              )}
+              {hasDraws && (
+                <td class="col-meta">
+                  {r.draws ?? r.drawsR2 ?? r.drawsR1 ?? '—'}
+                </td>
+              )}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    <p class="rt-empty" data-rt-empty hidden>
+      No hay vías que coincidan con el filtro seleccionado.
+    </p>
+  </div>
+</div>
+
+<style>
+  .route-table-wrap {
+    background: var(--surface);
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .rt-toolbar {
+    padding: 0.9rem 1rem;
+    background: var(--surface-alt);
+    border-bottom: 3px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .rt-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .rt-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+  .rt-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .rt-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .rt-filters button.is-active {
+    background: var(--ink);
+    color: var(--yellow);
+  }
+  .rt-search input {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.42rem 0.65rem;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    min-width: 170px;
+  }
+  .rt-scroll {
+    overflow-x: auto;
+  }
+  .brutal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .brutal-table th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    background: var(--ink);
+    color: var(--yellow);
+    border-bottom: 3px solid var(--ink);
+    white-space: nowrap;
+  }
+  .brutal-table td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 2px solid var(--ink);
+    vertical-align: middle;
+  }
+  .brutal-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .brutal-table tbody tr:nth-child(even) {
+    background: #faf8f3;
+  }
+  .brutal-table tbody tr:hover {
+    background: #fff9cc;
+  }
+  .col-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    width: 3.5rem;
+    white-space: nowrap;
+  }
+  .col-grade {
+    width: 6.5rem;
+    white-space: nowrap;
+  }
+  .col-meta {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    width: 5.5rem;
+  }
+  .col-split {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .split-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+  .route-name-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .route-name {
+    font-weight: 700;
+  }
+  .ak-tag {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.08rem 0.35rem;
+    background: var(--green);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+  .route-meta-notes {
+    margin-top: 0.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .route-openers {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .muted-dash {
+    color: #888;
+  }
+  .rt-empty {
+    padding: 1.5rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-route-table]').forEach((wrap) => {
+    const rows = Array.from(wrap.querySelectorAll('[data-route-row]')) as HTMLTableRowElement[];
+    const buttons = Array.from(wrap.querySelectorAll('[data-grade-filter]')) as HTMLButtonElement[];
+    const input = wrap.querySelector('[data-rt-search]') as HTMLInputElement | null;
+    const countEl = wrap.querySelector('[data-rt-count]');
+    const emptyEl = wrap.querySelector('[data-rt-empty]') as HTMLElement | null;
+
+    let activeBucket = 'all';
+
+    const normText = (s: string) =>
+      s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    const apply = () => {
+      const q = normText((input?.value ?? '').trim());
+      let shown = 0;
+      rows.forEach((row) => {
+        const b = row.dataset.bucket ?? '';
+        const h = normText(row.dataset.search ?? '');
+        const okBucket = activeBucket === 'all' || b === activeBucket;
+        const okSearch = !q || h.includes(q);
+        const visible = okBucket && okSearch;
+        row.hidden = !visible;
+        if (visible) shown++;
+      });
+      if (countEl) countEl.textContent = `${shown} / ${rows.length} VÍAS`;
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBucket = btn.dataset.gradeFilter ?? 'all';
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        apply();
+      });
+    });
+
+    input?.addEventListener('input', apply);
+  });
+</script>

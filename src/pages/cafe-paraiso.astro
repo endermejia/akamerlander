@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CragHero from '../components/CragHero.astro';
+import AlertBanner from '../components/AlertBanner.astro';
+import SectorScrollspy from '../components/SectorScrollspy.astro';
+import RouteTable from '../components/RouteTable.astro';
+import TopoGrid from '../components/TopoGrid.astro';
+import {
+  CAFE_CONTEXT_IMAGES,
+  CAFE_GALLERY,
+  CAFE_HERO,
+  CAFE_INTRO,
+  CAFE_NAV,
+  CAFE_ROUTES,
+  CAFE_TOPO,
+} from '../data/cafe-paraiso';
+---
+
+<Layout
+  title="Café Paraíso"
+  description="Sector Café Paraíso a 900 m en el Cabeçó d'Or (Alicante): 8 vías intensas de 7a a 7c+, refugio natural del viento y abierto en mayo de 2026."
+>
+  <CragHero
+    index="ZONA 04 // CABEÇÓ D'OR"
+    title="Café Paraíso"
+    subtitle="A 10 minutos por encima del Sherpa, a 900 m de altitud. Vistas espectaculares de la costa y refugio natural los días de viento fuerte."
+    status="open"
+    statusLabel="ABIERTO MAYO 2026"
+    image={CAFE_HERO}
+    modality="deportiva"
+    telemetry={[
+      { label: 'Altitud', value: '900 m' },
+      { label: 'Aproximación', value: '45′ (10′ sobre Sherpa)' },
+      { label: 'Sol / Sombra', value: 'Sol 9h · Sombra 14h' },
+      { label: 'Viento', value: 'Refugio si >20 km/h en Sherpa' },
+      { label: 'Vías', value: '8 (7a – 7c+)' },
+    ]}
+  />
+
+  <AlertBanner
+    variant="open"
+    compact
+    customTitle="MAYO 2026 · CAFÉ PARAÍSO ABIERTO"
+    customBody="Mayo 2026: queda abierto el Sherpa y Café Paraíso."
+  />
+
+  <SectorScrollspy items={CAFE_NAV} />
+
+  <section class="page-section" id="acceso-viento" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · INFO &amp; CONDICIONES</span>
+          <h2 class="section-title">Acceso, historia y refugio de viento</h2>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/sherpa">← Ver acceso por el Sherpa</a>
+      </div>
+
+      <div class="box mb-3">
+        <div class="prose-stack">
+          {CAFE_INTRO.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+
+      <TopoGrid images={CAFE_CONTEXT_IMAGES} group="cafe-context" columns={3} />
+    </div>
+  </section>
+
+  <section class="page-section" id="croquis-vias" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · CROQUIS &amp; LISTADO</span>
+          <h2 class="section-title">Vías de Café Paraíso (1–8)</h2>
+        </div>
+      </div>
+
+      <div class="grid-2 align-start">
+        <TopoGrid images={[CAFE_TOPO]} group="cafe-topo" columns={2} />
+        <RouteTable
+          tableId="cafe-paraiso"
+          title="Café Paraíso (1–8)"
+          routes={CAFE_ROUTES}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="galeria" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · FOTOS</span>
+          <h2 class="section-title">Galería Café Paraíso (12 fotos)</h2>
+        </div>
+      </div>
+      <TopoGrid images={CAFE_GALLERY} group="cafe-gallery" columns={4} />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .align-start {
+    align-items: start;
+  }
+</style>

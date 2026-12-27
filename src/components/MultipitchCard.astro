@@ -1,0 +1,182 @@
+---
+import type { MultipitchRoute } from '../data/types';
+import { gradeTone } from '../data/helpers';
+import TopoGrid from './TopoGrid.astro';
+
+interface Props {
+  route: MultipitchRoute;
+}
+
+const { route } = Astro.props;
+const tone = gradeTone(route.maxGrade);
+---
+
+<article class="mp-card" id={route.id} tabindex="-1">
+  <header class="mp-header">
+    <div class="mp-title-block">
+      <div class="mp-meta-badges">
+        {route.num && <span class="badge badge-dark">VÍA #{route.num}</span>}
+        {route.wall && <span class="badge">{route.wall}</span>}
+        <span class={`grade-badge grade-${tone}`}>{route.maxGrade}</span>
+        {route.totalLength && <span class="badge badge-blue">{route.totalLength}</span>}
+        {route.draws && <span class="badge">{route.draws}</span>}
+      </div>
+      <h3>{route.name}</h3>
+    </div>
+    {route.gearNotes && route.gearNotes.length > 0 && (
+      <div class="mp-gear">
+        {route.gearNotes.map((g) => (
+          <span class="badge badge-partial">{g}</span>
+        ))}
+      </div>
+    )}
+  </header>
+
+  <div class="mp-body">
+    {route.summary && <p class="mp-summary">{route.summary}</p>}
+
+    <div class="mp-pitches">
+      {route.pitches.map((p) => {
+        const ptone = gradeTone(p.grade);
+        return (
+          <div class="pitch-row">
+            <div class="pitch-head">
+              <span class="pitch-label">{p.label}</span>
+              <span class={`grade-badge grade-${ptone}`}>{p.grade}</span>
+              {p.length && <span class="pitch-stat">{p.length}</span>}
+              {p.draws && <span class="pitch-stat">{p.draws}</span>}
+            </div>
+            <p class="pitch-desc">{p.description}</p>
+          </div>
+        );
+      })}
+    </div>
+
+    {route.descent && (
+      <div class="mp-descent">
+        <strong>DESCENSO:</strong> {route.descent}
+      </div>
+    )}
+
+    {route.images.length > 0 && (
+      <div class="mp-images">
+        <TopoGrid
+          images={route.images}
+          group={`mp-${route.id}`}
+          columns={route.images.length === 1 ? 2 : route.images.length <= 4 ? 2 : 3}
+        />
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .mp-card {
+    background: var(--surface);
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    scroll-margin-top: calc(var(--nav-h) + var(--spy-h) + 16px);
+  }
+  .mp-card:focus {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .mp-header {
+    padding: 1rem 1.25rem;
+    background: var(--surface-alt);
+    border-bottom: 3px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .mp-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+  .mp-header h3 {
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  }
+  .mp-gear {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .mp-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .mp-summary {
+    padding: 0.75rem 0.9rem;
+    background: #fff9cc;
+    border-left: 5px solid var(--ink);
+    border-top: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    font-size: 0.95rem;
+  }
+  .mp-pitches {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--ink);
+  }
+  .pitch-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 230px) 1fr;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 2px solid var(--ink);
+    align-items: start;
+  }
+  .pitch-row:last-child {
+    border-bottom: none;
+  }
+  .pitch-row:nth-child(even) {
+    background: #faf8f3;
+  }
+  .pitch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .pitch-label {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: var(--ink);
+    color: var(--yellow);
+    padding: 0.15rem 0.45rem;
+  }
+  .pitch-stat {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pitch-desc {
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .mp-descent {
+    padding: 0.65rem 0.9rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .mp-descent strong {
+    color: var(--yellow);
+  }
+  @media (max-width: 720px) {
+    .pitch-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

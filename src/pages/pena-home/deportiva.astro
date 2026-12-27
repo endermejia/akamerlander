@@ -1,0 +1,272 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CragHero from '../../components/CragHero.astro';
+import SectorScrollspy from '../../components/SectorScrollspy.astro';
+import RouteTable from '../../components/RouteTable.astro';
+import TopoGrid from '../../components/TopoGrid.astro';
+import {
+  ACCESS_IMAGES,
+  ACCESS_TEXT,
+  DESCUELGUES_IMAGES,
+  DESCUELGUES_TEXT,
+  DIRECTISIMA_NOTE,
+  GESTIONA_GALLERY,
+  LOCURA_GALLERY,
+  MURO_PRINCIPAL_ROUTES,
+  MURO_PRINCIPAL_TOPOS,
+  ORIENTATION_TEXT,
+  PARED_IZQ_CREDITS,
+  PARED_IZQ_NOTES,
+  PARED_IZQ_ROUTES,
+  PARED_IZQ_TOPOS,
+  PENA_HOME_DEPORTIVA_HERO,
+  PENA_HOME_DEPORTIVA_NAV,
+  REPISA_IZQ_NOTE,
+  REPISA_IZQ_ROUTES,
+  REPISA_IZQ_TOPO,
+  REPISA_NOTES,
+  REPISA_ROUTES,
+  REPISA_TOPOS,
+  TECHO_NOTES,
+  TECHO_TOPOS,
+} from '../../data/pena-home-deportiva';
+---
+
+<Layout
+  title="Penya de l'Home — Deportiva"
+  description="Guía y croquis de escalada deportiva en la Penya de l'Home (Cabeçó d'Or, Alicante): muro principal, repisa, techo, pared izquierda y repisa izquierda."
+>
+  <CragHero
+    index="ZONA 01 // CABEÇÓ D'OR"
+    title="Penya de l'Home"
+    subtitle="Vías deportivas hasta 55 m sobre chorreras y placas de caliza. 5 subsectores completos con croquis y desglose de reuniones."
+    status="open"
+    statusLabel="ABIERTO"
+    image={PENA_HOME_DEPORTIVA_HERO}
+    modality="deportiva"
+    switchTabs={{
+      sportHref: '/pena-home/deportiva',
+      multiHref: '/pena-home/multipitch',
+    }}
+    telemetry={[
+      { label: 'Altitud', value: '950 m' },
+      { label: 'Aproximación', value: '1h10′ · 3 km · 450m D+' },
+      { label: 'Orientación', value: 'W / SW' },
+      { label: 'Sol invierno', value: '12h–14h en adelante' },
+      { label: 'Grados', value: '6b – 8b?' },
+    ]}
+  />
+
+  <SectorScrollspy
+    items={PENA_HOME_DEPORTIVA_NAV}
+    switchLabel="Ver Multipitch"
+    switchHref="/pena-home/multipitch"
+  />
+
+  <section class="page-section" id="acceso" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">01 · APROXIMACIÓN &amp; CLIMA</span>
+          <h2 class="section-title">Acceso y condiciones</h2>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="box">
+          <h3>Aproximación</h3>
+          <div class="prose-stack mt-2">
+            {ACCESS_TEXT.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+        <div class="box-yellow">
+          <h3>Orientación y temperaturas</h3>
+          <div class="prose-stack mt-2">
+            {ORIENTATION_TEXT.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+      </div>
+
+      <TopoGrid images={ACCESS_IMAGES} group="ph-dep-access" columns={4} />
+    </div>
+  </section>
+
+  <section class="page-section" id="descuelgues" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">02 · EQUIPAMIENTO</span>
+          <h2 class="section-title">Descuelgues y reuniones</h2>
+        </div>
+        <a class="btn btn-blue btn-sm" href="/pena-home/multipitch">Ver vías hasta cumbre (Multipitch) →</a>
+      </div>
+
+      <div class="box mb-3">
+        <ul class="notes-list">
+          {DESCUELGUES_TEXT.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+
+      <TopoGrid images={DESCUELGUES_IMAGES} group="ph-dep-legend" columns={2} />
+    </div>
+  </section>
+
+  <section class="page-section" id="muro-principal" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">03 · SUBSECTOR</span>
+          <h2 class="section-title">Muro Principal (Vías 1–24)</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={MURO_PRINCIPAL_TOPOS} group="ph-dep-muro" columns={3} />
+      </div>
+
+      <RouteTable
+        tableId="ph-muro-principal"
+        title="Listado Muro Principal (1–24)"
+        routes={MURO_PRINCIPAL_ROUTES}
+      />
+    </div>
+  </section>
+
+  <section class="page-section" id="repisa" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">04 · SUBSECTOR</span>
+          <h2 class="section-title">Vías desde la Repisa</h2>
+        </div>
+      </div>
+
+      <div class="box mb-3">
+        <ul class="notes-list">
+          {REPISA_NOTES.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={REPISA_TOPOS} group="ph-dep-repisa" columns={3} />
+      </div>
+
+      <RouteTable
+        tableId="ph-repisa"
+        title="Vías desde la Repisa"
+        routes={REPISA_ROUTES}
+      />
+
+      <div class="mt-4">
+        <h3 class="sub-gallery-title mb-2">Galería: Locura Galopante 7c+ (L2 desde repisa)</h3>
+        <TopoGrid images={LOCURA_GALLERY} group="ph-dep-locura" columns={4} />
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" id="techo" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">05 · SUBSECTOR</span>
+          <h2 class="section-title">Vías que recorren el Techo</h2>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={TECHO_TOPOS} group="ph-dep-techo" columns={2} />
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="box">
+          <h3>Notas de las vías del techo</h3>
+          <ul class="notes-list mt-2">
+            {TECHO_NOTES.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+        <div class="box-dark">
+          <span class="badge badge-partial">{DIRECTISIMA_NOTE.title}</span>
+          <p class="mt-2"><strong>{DIRECTISIMA_NOTE.openers}</strong></p>
+          <p class="mt-1">{DIRECTISIMA_NOTE.body}</p>
+        </div>
+      </div>
+
+      <h3 class="sub-gallery-title mb-2">Galería: Gestiona la mente</h3>
+      <TopoGrid images={GESTIONA_GALLERY} group="ph-dep-gestiona" columns={4} />
+    </div>
+  </section>
+
+  <section class="page-section" id="pared-izquierda" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">06 · SUBSECTOR</span>
+          <h2 class="section-title">Pared Izquierda</h2>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="box">
+          <h3>Características</h3>
+          <ul class="notes-list mt-2">
+            {PARED_IZQ_NOTES.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+        <div class="box-yellow">
+          <h3>Aperturas y créditos</h3>
+          <ul class="notes-list mt-2">
+            {PARED_IZQ_CREDITS.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <TopoGrid images={PARED_IZQ_TOPOS} group="ph-dep-izq" columns={3} />
+      </div>
+
+      <RouteTable
+        tableId="ph-pared-izq"
+        title="Pared Izquierda (1–10)"
+        routes={PARED_IZQ_ROUTES}
+      />
+    </div>
+  </section>
+
+  <section class="page-section" id="repisa-izquierda" tabindex="-1">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">07 · SUBSECTOR</span>
+          <h2 class="section-title">Repisa Pared Izquierda</h2>
+        </div>
+      </div>
+
+      <div class="box mb-3">
+        <p>{REPISA_IZQ_NOTE}</p>
+      </div>
+
+      <div class="grid-2 align-start">
+        <TopoGrid images={REPISA_IZQ_TOPO} group="ph-dep-repisa-izq" columns={2} />
+        <RouteTable
+          tableId="ph-repisa-izq"
+          title="Repisa Izquierda (3–6)"
+          routes={REPISA_IZQ_ROUTES}
+        />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .sub-gallery-title {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    background: var(--ink);
+    color: var(--yellow);
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+  }
+  .align-start {
+    align-items: start;
+  }
+</style>
